@@ -150,7 +150,8 @@ syncs status, and it never creates a duplicate.
 | `/flow:research`        | Research a feature or idea on the web, in your codebase, or in documents and repositories you name, and save the findings with sources.     |
 | `/flow:execution-status` | Report where a running plan stands, like a stakeholder update: the goal, which waves are built, verified and closed, what is left, and any detours. It checks the tracker against the code and offers to fix the tracker when they disagree. The model uses it when you ask for the status. |
 | `/flow:prototype`       | Build a throwaway prototype to answer a design question about logic, state, or UI.                                                          |
-| `/flow:diagnosing-bugs` | Run a diagnosis loop for a hard bug or a performance regression.                                                                            |
+| `/flow:diagnosing-bugs` | Run a diagnosis loop for a hard bug or a performance regression. The model can also start it, and `/flow:five-whys` uses it.               |
+| `/flow:five-whys`       | Root-cause a failure with an evidence-backed 5 Whys analysis. Each why is a new investigation, and the analysis reopens earlier whys when it finds a gap. The model can also start it. |
 | `/flow:handoff`         | Compact the conversation into a handoff document for the next session.                                                                      |
 | `/flow:explaining-code` | Produce HTML documentation with diagrams that explains a feature, a subsystem, or a repository, with each claim traced to a file and line.  |
 | `/flow:sync-issues`     | Reconcile `roadmap.md` with the declared tracker.                                                                                           |

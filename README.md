@@ -67,7 +67,7 @@ A spec-driven development workflow: from an idea to reviewed code.
 - **Workflow:** interview (`grill`), spec (`spec`), plan (`plan-it`), tasks (`make-tasks`), execution (`execute`), and review (`review`).
 - **Roadmap and trackers:** `add-to-roadmap` and `sync-issues`, which keep `roadmap.md` in step with Jira, GitHub, Asana, or another tracker.
 - **Documentation:** docsmith-governed docs (`docs`, `write-doc`, `write-adr`, `write-prd`, `update-docs`, `fix-findings`) and `explaining-code` for HTML walkthroughs.
-- **Debugging and prototyping:** `diagnosing-bugs`, `prototype`, `explain-feature`, and `answer-properly`.
+- **Debugging and prototyping:** `diagnosing-bugs`, `five-whys`, `prototype`, `explain-feature`, and `answer-properly`.
 - **Planning and commits:** `create-n-day-plan`, `create-detailed-days`, `create-priming`, `commit`, `commit-no-verify`, and `update-pr`.
 - **Sessions:** `handoff` compacts a conversation for the next agent.
 
