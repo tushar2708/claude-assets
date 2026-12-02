@@ -11,3 +11,5 @@ Commit only the files already staged in the repository containing the current di
 Create a Conventional Commit subject in the form `<type>[optional scope]: <description>`: imperative, lowercase, no final period, and under 72 characters. Use `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, or `chore`. Add a short wrapped multiline body explaining the major changes and why they matter. Never include AI attribution, internal plan identifiers, or previous invocation arguments.
 
 Use `git commit --no-verify` only because the user explicitly invoked this skill. Report the commit identifier and that commit hooks were skipped.
+
+Write the message to a temp file; commit with `-q -F <file>`.

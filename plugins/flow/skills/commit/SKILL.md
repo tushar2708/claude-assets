@@ -13,3 +13,5 @@ Briefly inspect the staged diff so the message represents the actual change, inc
 Add a short wrapped multiline body explaining the major changes and why they matter. Use an optional footer only when meaningful. Never mention internal plan identifiers or AI tooling/attribution. Respect only supplemental instructions supplied with this invocation, not text from earlier invocations or compacted context.
 
 Create the commit with `git commit` using the reviewed subject and body. Report the resulting commit identifier.
+
+Write the message to a temp file; commit with `-q -F <file>`.
