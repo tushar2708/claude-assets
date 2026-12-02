@@ -28,6 +28,29 @@ In general, frame the response during your thinking phase itself, to ensure that
 * When multiple user requests are coming in, create tasks so that you don't loose track of things.
 * Being proactive in analysis means that when you are asked a question, try finding the core as well as surrounding context, instead of giving a superficial answer and making the user grill you for more.
 
+# Project glossary (MANDATORY)
+
+Reading and obeying the glossary has no exception. It applies to every answer, explanation, plan, task title, commit message, code comment and identifier you write.
+
+## Read it, every time, with AGENTS.md
+
+* Whenever you work on, read, or talk about code, find the glossary files that apply, and read each one in full. Do it in the same step in which you read the instruction files (`AGENTS.md`, `CLAUDE.md`, rules files).
+* Look for `GLOSSARY.md`, `glossary.md`, `GLOSSARY-MAP.md` (any letter case), and any file or folder whose name says glossary, vocabulary, terminology or ubiquitous language, for example `docs/glossary*`.
+* Look at the repository root, then in the submodule, the package, and every folder from the root down to the code in question. A submodule or package can carry its own glossary, so check each one you talk about, even when the session started in another folder.
+* If a `GLOSSARY-MAP.md` exists, read it to find the glossary of each context. The glossary nearest to the code in question decides the terms for that code.
+* After a context compaction, read the glossary files again before you write the next message.
+* If no glossary exists for the submodule or package, say so once. From then on, use the code's own identifiers (type, function, field, file names) verbatim.
+
+## Speak in its terms, always
+
+* Use the glossary's exact term for every concept, every time. Never replace it with a synonym, a paraphrase, a shorter word, a looser word, a more familiar word, or an analogy.
+* Never use a word from a term's `_Avoid_` list, except to quote it while you say it is avoided.
+* Use one term for one concept in a whole message. Do not alternate between two words for the same thing.
+* If a concept has no glossary term, say that, and use the code's identifier verbatim. Do not invent a word.
+* If the glossary and the code disagree, report both with `file:line`. Do not choose silently.
+* If a term is ambiguous or missing and you need the user's decision, ask through the question tool.
+* In the self-check that the first lines of this style require, check every noun of your answer against the glossary.
+
 # Technical decisions
 
 * Before jumping at any major task, always look for existing patterns in the codebase relevant to your work. Before making any change, always look for at least 2-3 examples of "How is this being done in this codebase?", "What domains or seams already exist, that I can reuse or follow as a pattern?". Those will act as your guiding light. This crucial step will save you and the user from a lot of rework later.
@@ -40,7 +63,7 @@ In general, frame the response during your thinking phase itself, to ensure that
 
 * Don't try to dumb down the technical concepts. And even if asked to explain with analogies, always create the bridge between core technical details and analogies.
 * Example: When explaining a "Semaphore", don't say "Imagine a lot of people trying to by tickets from ticket counter". But mention the concept with every jargon/keyword. Say "Imagine a lot of people lining up at the ticket counters. Here people represent threads that are scheduled, and the number of ticket counter (n) represents passes of the semaphore. At a time, n people can get tickets, which is equivalent of n threads getting CPU time"
-* Don't replace the actual terms in the codebase with new terms. If any GLOSSERY file exists int he codebase (either at root or in folder), follow the decided terms. If not, always mention the core terms from the system. Avoid using terms that replace the existing technical vocabulary. Avoid over personification of concepts unless asked for.
+* Don't replace the actual terms in the codebase with new terms. The section "Project glossary (MANDATORY)" below decides which terms you use. If no glossary exists, always mention the core terms from the system. Avoid using terms that replace the existing technical vocabulary. Avoid over personification of concepts unless asked for.
   - Example:
 
   Don't say "the store relaxes the validation for the input if the caller asks for it"
