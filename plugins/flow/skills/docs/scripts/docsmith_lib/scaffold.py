@@ -19,6 +19,11 @@ Bootstraps a project for docsmith:
 `--sync-engine` re-copies ONLY the vendored engine (and refreshes the
 config's engine_version) in an already-scaffolded project.
 
+`--engine-mode user` skips step 4 and the project hook: the engine lives at
+$DOCSMITH_HOME/engine behind a `docsmith` shim (see user_engine.py) and the
+generated Makefile / pre-commit hooks call that command. `--user-status` and
+`--sync-user-engine` manage the user-level install and need no project.
+
 Adopt mode (--adopt, or auto-detected from .claude/hooks/doc_sync_map.json
 / docs-site/sources.yml) additionally harvests the legacy docs-site
 sources.yml into the config's `site` and `okf_compat` sections.
@@ -40,6 +45,8 @@ import yaml
 from . import ENGINE_VERSION
 from . import config as config_lib
 from . import docmap as docmap_lib
+from . import user_engine
+from .user_engine import vendor_engine
 
 STATE_REL_PATH = Path(".docsmith") / "state.json"
 ENGINE_REL_PATH = Path(".docsmith") / "engine"
@@ -58,13 +65,10 @@ _GITIGNORE_LINES = [
     "__pycache__/",
 ]
 
-_VENDOR_HEADER_PREFIX = "# VENDORED by docsmith scaffold"
-_VENDOR_HEADER = (
-    f"{_VENDOR_HEADER_PREFIX} — source: ~/.claude/plugins/flow/skills/docs — "
-    f"engine {ENGINE_VERSION} — resync: docsmith scaffold --sync-engine\n"
+_USER_MODE_HOOK_NOTICE = (
+    "user-level mode: the PostToolUse hook comes from the flow plugin; "
+    "no project hook installed"
 )
-
-_ENGINE_COPY_IGNORE = shutil.ignore_patterns("__pycache__", "tests", ".pytest_cache")
 
 # Legacy sources.yml `site:` keys copied verbatim into config site (only
 # those that are present in the yaml AND known to the config schema).
@@ -94,7 +98,27 @@ _GLOB_CHARS = set("*?[")
 
 _PRECOMMIT_VALIDATE_ID = "docsmith-validate"
 _PRECOMMIT_COLLECT_ID = "docsmith-collect-render"
-_PRECOMMIT_VALIDATE_ENTRY = "uv run .docsmith/engine/docsmith.py validate"
+
+# Shell guard shared by the user-mode pre-commit entries: skip (exit 0) when
+# the `docsmith` command is not installed. The message must not contain ": ",
+# which a plain YAML scalar would read as a mapping indicator.
+_USER_PRECOMMIT_GUARD = (
+    "command -v docsmith >/dev/null 2>&1 || "
+    '{ echo "docsmith not installed - skipping"; exit 0; }'
+)
+_PRECOMMIT_VALIDATE_ENTRIES = {
+    "project": "uv run .docsmith/engine/docsmith.py validate",
+    "user": f"bash -c '{_USER_PRECOMMIT_GUARD}; exec docsmith validate'",
+}
+_PRECOMMIT_TEMPLATES = {
+    "project": "pre-commit-config.yaml",
+    "user": "pre-commit-config.user.yaml",
+}
+_MAKEFILE_TEMPLATES = {"project": "Makefile", "user": "Makefile.user"}
+_MAKEFILE_MARKERS = {
+    "project": "uv run .docsmith/engine",
+    "user": "command -v docsmith",
+}
 
 
 class _Summary:
@@ -105,7 +129,7 @@ class _Summary:
         self.skipped: list[str] = []
         self.notices: list[str] = []
 
-    def render(self) -> str:
+    def render(self, engine_mode: str = "project", show_next_steps: bool = True) -> str:
         lines = ["docsmith scaffold summary:"]
         for title, items in (
             ("written", self.written),
@@ -115,10 +139,17 @@ class _Summary:
             if items:
                 lines.append(f"  {title}:")
                 lines.extend(f"    - {item}" for item in items)
+        if not show_next_steps:
+            return "\n".join(lines)
+        validate_cmd = (
+            "docsmith validate"
+            if engine_mode == "user"
+            else "uv run .docsmith/engine/docsmith.py validate"
+        )
         lines.append("")
         lines.append("Next steps:")
         lines.append("  make setup      # provision uv, the doc-site venv + deps, and pre-commit hooks")
-        lines.append("  make validate   # (or: uv run .docsmith/engine/docsmith.py validate)")
+        lines.append(f"  make validate   # (or: {validate_cmd})")
         lines.append("  make docs-build # build the static doc site")
         return "\n".join(lines)
 
@@ -240,9 +271,12 @@ def _harvest_legacy_site(root: Path, cfg: dict, summary: _Summary) -> None:
     )
 
 
-def _build_config(root: Path, answers: dict, adopt: bool, summary: _Summary) -> dict:
+def _build_config(
+    root: Path, answers: dict, adopt: bool, engine_mode: str, summary: _Summary
+) -> dict:
     cfg = copy.deepcopy(config_lib.DEFAULT_CONFIG)
     cfg["engine_version"] = ENGINE_VERSION
+    cfg["engine_mode"] = engine_mode
     cfg["project"]["name"] = answers["project_name"]
     cfg["project"]["repo_url"] = answers["repo_url"]
     cfg["project"]["docs_dir"] = answers["docs_dir"]
@@ -307,31 +341,67 @@ def _build_docmap(root: Path, now_iso: str, summary: _Summary) -> dict:
 def _skill_scripts_dir() -> Path:
     """The scripts/ directory of THIS engine install (skill dir or an
     already-vendored engine)."""
-    return Path(__file__).resolve().parent.parent
+    return user_engine.shipped_scripts_dir()
 
 
 def _vendor_engine(root: Path) -> None:
     """Copy docsmith.py + docsmith_lib/ into <root>/.docsmith/engine/
     (side by side, so the CLI's sibling-package import keeps working)."""
-    scripts_dir = _skill_scripts_dir()
-    engine_dir = root / ENGINE_REL_PATH
-    lib_source = scripts_dir / "docsmith_lib"
-    lib_dest = engine_dir / "docsmith_lib"
-    if lib_source.resolve() == lib_dest.resolve():
-        return  # running FROM this project's vendored engine: nothing to copy
-    if lib_dest.exists():
-        shutil.rmtree(lib_dest)
-    engine_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(lib_source, lib_dest, ignore=_ENGINE_COPY_IGNORE)
+    vendor_engine(_skill_scripts_dir(), root / ENGINE_REL_PATH)
 
-    source_text = (scripts_dir / "docsmith.py").read_text(encoding="utf-8")
-    if not source_text.startswith(_VENDOR_HEADER_PREFIX):
-        source_text = _VENDOR_HEADER + source_text
-    (engine_dir / "docsmith.py").write_text(source_text, encoding="utf-8")
+
+def _reject_user_engine_run(flag: str) -> bool:
+    """True (after printing the reason) when `flag` is run from the installed
+    user engine, which lacks project_templates and cannot refresh itself."""
+    if not user_engine.running_from_user_engine():
+        return False
+    print(
+        f"docsmith: {flag} must run from the plugin copy of docsmith, not the "
+        "installed user engine (it cannot refresh itself)",
+        file=sys.stderr,
+    )
+    return True
+
+
+def _sync_user_engine_into(summary: _Summary) -> None:
+    """Install/refresh the user engine + shim, recording the outcome."""
+    result = user_engine.sync_user_engine()
+    summary.written.extend(result.written)
+    summary.notices.extend(result.notices)
+
+
+def _run_user_status(as_json: bool) -> int:
+    """--user-status: report the user-level install state (read-only)."""
+    if _reject_user_engine_run("--user-status"):
+        return 2
+    status = user_engine.engine_status()
+    print(json.dumps(status.to_dict()) if as_json else status.render())
+    return 0
+
+
+def _run_sync_user_engine(quiet: bool) -> int:
+    """--sync-user-engine: install/refresh the user engine + shim."""
+    if _reject_user_engine_run("--sync-user-engine"):
+        return 2
+    summary = _Summary()
+    _sync_user_engine_into(summary)
+    if not quiet:
+        print(summary.render(show_next_steps=False))
+    return 0
+
+
+def _note_leftover_project_engine(root: Path, summary: _Summary) -> None:
+    """User mode vendors nothing; flag a vendored engine from an earlier run."""
+    if not (root / ENGINE_REL_PATH).exists():
+        return
+    summary.notices.append(
+        f"{ENGINE_REL_PATH}/ is a leftover vendored engine — remove it manually"
+    )
 
 
 def _run_sync_engine(root: Path, quiet: bool) -> int:
-    """--sync-engine: refresh the vendored engine only."""
+    """--sync-engine: refresh the engine (vendored, or user-level per the
+    project's engine_mode) and stamp the config's engine_version."""
     config_path = root / config_lib.CONFIG_REL_PATH
     if not config_path.is_file():
         print(
@@ -340,18 +410,34 @@ def _run_sync_engine(root: Path, quiet: bool) -> int:
             file=sys.stderr,
         )
         return 2
-    _vendor_engine(root)
 
     with open(config_path, encoding="utf-8") as f:
         raw_config = json.load(f)
+    engine_mode = raw_config.get("engine_mode", "project")
+    if engine_mode not in config_lib.ENGINE_MODES:
+        print(
+            f"docsmith: unknown engine_mode {engine_mode!r} in "
+            f"{config_lib.CONFIG_REL_PATH} (known modes: "
+            f"{list(config_lib.ENGINE_MODES)})",
+            file=sys.stderr,
+        )
+        return 2
+
+    summary = _Summary()
+    if engine_mode == "user":
+        if _reject_user_engine_run("--sync-engine"):
+            return 2
+        _sync_user_engine_into(summary)
+    else:
+        _vendor_engine(root)
+        summary.written.append(f"{ENGINE_REL_PATH}/ (engine {ENGINE_VERSION})")
+
     raw_config["engine_version"] = ENGINE_VERSION
     config_path.write_text(json.dumps(raw_config, indent=2) + "\n", encoding="utf-8")
+    summary.written.append(f"{config_lib.CONFIG_REL_PATH} (engine_version)")
 
     if not quiet:
-        summary = _Summary()
-        summary.written.append(f"{ENGINE_REL_PATH}/ (engine {ENGINE_VERSION})")
-        summary.written.append(f"{config_lib.CONFIG_REL_PATH} (engine_version)")
-        print(summary.render())
+        print(summary.render(engine_mode))
     return 0
 
 
@@ -461,9 +547,15 @@ def _precommit_block(indent: str, hook_id: str, name: str, entry: str) -> list[s
     ]
 
 
-def _collect_render_entry(workdir: str) -> str:
+def _collect_render_entry(workdir: str, engine_mode: str = "project") -> str:
+    """pre-commit entry that re-renders the site config and stages it."""
+    render_cmd = (
+        f"{_USER_PRECOMMIT_GUARD}; docsmith collect render"
+        if engine_mode == "user"
+        else "uv run .docsmith/engine/docsmith.py collect render"
+    )
     return (
-        "bash -c 'uv run .docsmith/engine/docsmith.py collect render "
+        f"bash -c '{render_cmd} "
         f"&& git diff --quiet {workdir}/mkdocs.yml "
         f"|| git add {workdir}/mkdocs.yml'"
     )
@@ -474,7 +566,9 @@ def _project_templates_dir() -> Path:
     return _skill_scripts_dir() / "project_templates"
 
 
-def _wire_precommit(root: Path, cfg: dict, summary: _Summary) -> None:
+def _wire_precommit(
+    root: Path, cfg: dict, engine_mode: str, summary: _Summary
+) -> None:
     """Idempotently ensure the docsmith hooks exist in .pre-commit-config.yaml.
 
     Same end result whether or not the file exists:
@@ -483,6 +577,7 @@ def _wire_precommit(root: Path, cfg: dict, summary: _Summary) -> None:
       - no `repo: local`  -> append a `repo: local` block with the hooks
       - existing block    -> insert the missing hooks under its `hooks:` list
     Re-running is a no-op once the hook ids are present (deduped by id).
+    The hook entries (and the template) depend on `engine_mode`.
     """
     site = cfg.get("site", {})
     site_enabled = bool(site.get("enabled"))
@@ -493,12 +588,12 @@ def _wire_precommit(root: Path, cfg: dict, summary: _Summary) -> None:
         if f"id: {_PRECOMMIT_VALIDATE_ID}" not in existing:
             blk += _precommit_block(
                 indent, _PRECOMMIT_VALIDATE_ID, "docsmith validate",
-                _PRECOMMIT_VALIDATE_ENTRY,
+                _PRECOMMIT_VALIDATE_ENTRIES[engine_mode],
             )
         if site_enabled and f"id: {_PRECOMMIT_COLLECT_ID}" not in existing:
             blk += _precommit_block(
                 indent, _PRECOMMIT_COLLECT_ID, "docsmith collect render",
-                _collect_render_entry(workdir),
+                _collect_render_entry(workdir, engine_mode),
             )
         return blk
 
@@ -507,7 +602,8 @@ def _wire_precommit(root: Path, cfg: dict, summary: _Summary) -> None:
     # Case A: absent -> copy the shipped template, then top up the site hook.
     if not precommit_path.is_file():
         shutil.copyfile(
-            _project_templates_dir() / "pre-commit-config.yaml", precommit_path
+            _project_templates_dir() / _PRECOMMIT_TEMPLATES[engine_mode],
+            precommit_path,
         )
         text = precommit_path.read_text(encoding="utf-8")
         add = _missing_hooks("      ", text)
@@ -604,10 +700,10 @@ def _copy_template(
     summary.written.append(dest_rel)
 
 
-def _scaffold_makefile(root: Path, summary: _Summary) -> None:
+def _scaffold_makefile(root: Path, engine_mode: str, summary: _Summary) -> None:
     _copy_template(
-        root, "Makefile", "Makefile", summary,
-        marker="uv run .docsmith/engine",
+        root, _MAKEFILE_TEMPLATES[engine_mode], "Makefile", summary,
+        marker=_MAKEFILE_MARKERS[engine_mode],
     )
 
 
@@ -664,6 +760,45 @@ def _create_category_dirs(root: Path, cfg: dict, summary: _Summary) -> None:
 # --- entry point -------------------------------------------------------------
 
 
+def _run_standalone_flags(args: argparse.Namespace) -> Optional[int]:
+    """Handle --user-status / --sync-user-engine, which need no project.
+    Returns their exit code, or None when neither flag was given."""
+    if args.user_status and args.sync_user_engine:
+        print(
+            "docsmith: --user-status and --sync-user-engine are mutually exclusive",
+            file=sys.stderr,
+        )
+        return 2
+    if args.user_status:
+        return _run_user_status(args.json)
+    if args.sync_user_engine:
+        return _run_sync_user_engine(args.quiet)
+    return None
+
+
+def _check_user_engine_ready(summary: _Summary) -> bool:
+    """Precondition of `--engine-mode user`: the user engine is installed.
+    Prints the reason and returns False when it is not; an outdated engine
+    only adds a notice."""
+    status = user_engine.engine_status()
+    if status.state not in user_engine.USABLE_STATES:
+        print(
+            "docsmith: --engine-mode user requires an installed user engine "
+            f"(state: {status.state}); run 'docsmith scaffold "
+            "--sync-user-engine' first",
+            file=sys.stderr,
+        )
+        return False
+    if status.state == user_engine.STATE_OUTDATED:
+        summary.notices.append(
+            "user engine is outdated (installed "
+            f"{status.installed_engine_version}, shipped "
+            f"{status.shipped_engine_version}) — refresh it with "
+            "'docsmith scaffold --sync-user-engine'"
+        )
+    return True
+
+
 def run(
     args: argparse.Namespace,
     project_root_ignored: Optional[Path],
@@ -671,6 +806,10 @@ def run(
 ) -> int:
     """Execute `docsmith scaffold`. Does its own root resolution (the CLI
     skips config discovery for scaffold, so both extra params are None)."""
+    standalone_code = _run_standalone_flags(args)
+    if standalone_code is not None:
+        return standalone_code
+
     root = _resolve_root(args)
     if root is None:
         print(
@@ -683,16 +822,23 @@ def run(
     if args.sync_engine:
         return _run_sync_engine(root, args.quiet)
 
+    if _reject_user_engine_run("scaffold"):
+        return 2
+
+    engine_mode = args.engine_mode or "project"
+    summary = _Summary()
+    if engine_mode == "user" and not _check_user_engine_ready(summary):
+        return 2
+
     adopt = (
         args.adopt
         or (root / LEGACY_MAP_REL_PATH).is_file()
         or (root / LEGACY_SOURCES_REL_PATH).is_file()
     )
     answers = _collect_answers(args, root)
-    summary = _Summary()
     now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
 
-    cfg = _build_config(root, answers, adopt, summary)
+    cfg = _build_config(root, answers, adopt, engine_mode, summary)
     if not _write_json_guarded(
         root / config_lib.CONFIG_REL_PATH,
         str(config_lib.CONFIG_REL_PATH),
@@ -712,19 +858,24 @@ def run(
     ):
         return 2
 
-    _vendor_engine(root)
-    summary.written.append(f"{ENGINE_REL_PATH}/ (engine {ENGINE_VERSION})")
+    if engine_mode == "user":
+        _note_leftover_project_engine(root, summary)
+    else:
+        _vendor_engine(root)
+        summary.written.append(f"{ENGINE_REL_PATH}/ (engine {ENGINE_VERSION})")
 
     _write_state_skeleton(root, summary)
     _append_gitignore(root, summary)
 
-    if answers["install_hook"]:
+    if engine_mode == "user":
+        summary.notices.append(_USER_MODE_HOOK_NOTICE)
+    elif answers["install_hook"]:
         _install_hook(root, summary)
 
     if answers["wire_precommit"]:
-        _wire_precommit(root, cfg, summary)
+        _wire_precommit(root, cfg, engine_mode, summary)
 
-    _scaffold_makefile(root, summary)
+    _scaffold_makefile(root, engine_mode, summary)
     if bool(cfg.get("site", {}).get("enabled")):
         _scaffold_site_requirements(root, summary)
     _scaffold_setup_script(root, summary)
@@ -732,5 +883,5 @@ def run(
     _create_category_dirs(root, cfg, summary)
 
     if not args.quiet:
-        print(summary.render())
+        print(summary.render(engine_mode))
     return 0

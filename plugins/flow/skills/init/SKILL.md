@@ -1,7 +1,7 @@
 ---
 name: init
 disable-model-invocation: true
-description: "Initialize Flow onboarding: scaffold or refresh docsmith, create the portable roadmap registry, configure task tracking, and write idempotent agent guidance. Use only when explicitly invoked."
+description: "Initialize Flow onboarding: scaffold or refresh docsmith with the engine either inside the repository or once at user level, create the portable roadmap registry, configure task tracking, and write idempotent agent guidance. Use only when explicitly invoked."
 ---
 
 # Initialize Flow
@@ -14,7 +14,7 @@ If the active host is neither Claude Code nor Codex, tell the user this skill ha
 
 ## Host adapters
 
-- **Claude Code:** use `AskUserQuestion`; include the project-level Docsmith PostToolUse hook when selected. Claude users invoke `/flow:init` directly; no Claude onboarding manifest is claimed.
+- **Claude Code:** use `AskUserQuestion`; include the project-level Docsmith PostToolUse hook when selected, in repo-level mode only. In user-level mode no project hook is installed: the `flow` plugin supplies the hook in `hooks/hooks.json`. Claude users invoke `/flow:init` directly; no Claude onboarding manifest is claimed.
 - **Codex:** use `request_user_input`; do not claim a Docsmith hook adapter. Use portable pre-commit and Makefile policy instead.
 - **Other hosts:** ask concise plain-text questions and use the portable pre-commit and Makefile policy.
 
@@ -26,12 +26,37 @@ Run `git rev-parse --show-toplevel`; if it fails, use the current working direct
 
 The engine creates its own scaffold outputs; never hand-write them.
 
+The Docsmith engine runs in one of two modes. The mode is stored as `engine_mode` in `ROOT/.docsmith/config.json`:
+
+- **`project` (repo-level):** the engine is copied into `ROOT/.docsmith/engine/`, and a hook script into `ROOT/.claude/hooks/`. The repository holds Docsmith's Python code.
+- **`user` (user-level):** one engine copy lives at `~/.docsmith/engine/`, with a `docsmith` command at `~/.local/bin/docsmith`. The environment variables `DOCSMITH_HOME` and `DOCSMITH_BIN_DIR` override those two locations. The repository holds no Docsmith Python code: only `config.json`, `docmap.json`, the `Makefile` and pre-commit hooks, and the setup files.
+
+Locate `../docs/scripts/docsmith.py` relative to this skill, and call it `SCAFFOLD`. Always run `scaffold` from `SCAFFOLD`, never from an installed user-level engine: the installed copy has no project templates, so the engine refuses to run these commands from it.
+
 1. Detect an existing documentation tree (`ROOT/docs/` or Markdown files with YAML frontmatter). Use `--adopt` for an initial scaffold when either exists.
-2. If `ROOT/.docsmith/config.json` exists, refresh the vendored engine with `--sync-engine` without replacing configuration or docmap. That refresh leaves `config.json` and the project files as they are, so tell the developer that `/flow:update` brings those up to date too. Otherwise scaffold the full profile, doc-site, pre-commit wiring, and category directories.
-3. Ask one confirmation for the complete setup. Ask a follow-up only when the user requests customization; all components default to included.
-4. Write `/tmp/docsmith-scaffold-answers.json` with `profile: "full"`, `site_enabled: true`, `wire_precommit: true`, and `install_hook: true` only for Claude Code. Codex and fallback hosts use `install_hook: false`.
-5. Locate `../docs/scripts/docsmith.py` relative to this skill, then run its `scaffold` command with `--project-root "$ROOT" --non-interactive --answers /tmp/docsmith-scaffold-answers.json`, plus initial-scaffold `--adopt` or existing-project `--sync-engine` as applicable. Add `--force` only after explicit user approval.
-6. Report the engine's written, skipped, and notice output. Then run the bootstrap immediately with `bash "$ROOT/.docsmith/setup.sh"`. It installs uv if missing, creates the doc-site venv at `.docsmith/site/.venv`, installs `.docsmith/site-requirements.txt` (mkdocs, its plugins, and their dependencies), and installs pre-commit with its git hook. Report its full output. A non-zero exit stops init and is reported as a failure. Afterward, `make validate`, `make docs-build`, and `make docs-serve` are available.
+2. **Choose the mode.**
+   - If `ROOT/.docsmith/config.json` exists, read its `engine_mode`; a missing key means `project`. Use that mode and do not ask. Moving an install from one mode to the other is not supported here; tell the developer if they ask.
+   - Otherwise ask one single-select question, "Where should Docsmith live?", with these options and previews:
+     - "Repo-level": preview `repo gets: .docsmith/engine/ (Python), .claude/hooks/docsmith_hook.py, config, Makefile, pre-commit` and `works for everyone who clones the repo`.
+     - "User-level": preview `~/.docsmith/engine/ (one copy for all repos)`, `~/.local/bin/docsmith (command)`, `repo gets: config, Makefile, pre-commit, no Docsmith Python code`, and `hooks and make targets skip with a warning when docsmith is missing`.
+3. **User-level only: check the existing install.** Run `uv run "$SCAFFOLD" --json scaffold --user-status`. It writes nothing. Read `state`, `installed_engine_version`, `shipped_engine_version`, `missing`, `extra`, `differs`, and `shim.state` from the JSON, and act on `state`:
+
+   | `state` | Action |
+   | --- | --- |
+   | `absent` | Ask "Install Docsmith at user level?", and say that it writes `~/.docsmith/engine/` and `~/.local/bin/docsmith`. On yes, run `uv run "$SCAFFOLD" scaffold --sync-user-engine` and report its output. On no, stop and offer repo-level mode. |
+   | `current` | Say the install is current. Change nothing. |
+   | `outdated` | Show both engine versions and list the `missing`, `extra` and `differs` files. Ask "Update" or "Keep the installed engine". On Update, run `--sync-user-engine`. On Keep, continue and record it in the report. |
+   | `broken` | List the missing files. Ask "Repair". On yes, run `--sync-user-engine`. On no, stop. |
+
+   A `shim.state` of `foreign` means a file that Docsmith did not write is at the shim path: the sync leaves it alone. Report its path, and tell the developer to run the engine as `uv run ~/.docsmith/engine/docsmith.py`. Report the sync's notice when the shim directory is not on `PATH`.
+4. Ask one confirmation for the complete setup. Ask a follow-up only when the user requests customization; all components default to included.
+5. Write `/tmp/docsmith-scaffold-answers.json` with `profile: "full"`, `site_enabled: true`, `wire_precommit: true`, and `install_hook: true` only for Claude Code in `project` mode. User-level mode, Codex and fallback hosts use `install_hook: false`.
+6. Run `uv run "$SCAFFOLD" scaffold --project-root "$ROOT" --non-interactive --answers /tmp/docsmith-scaffold-answers.json`, plus the flags that apply:
+   - New install: add `--engine-mode user` for user-level mode, and `--adopt` when step 1 found a documentation tree.
+   - Existing `project` install: add `--sync-engine`, which refreshes only the vendored engine and leaves `config.json` and the project files as they are. Tell the developer that `/flow:update` brings those up to date too.
+   - Existing `user` install: add no flag and skip this scaffold run. Step 3 already refreshed or kept the engine, and a scaffold run would refresh it against the developer's choice. Tell the developer that `/flow:update` stamps the engine version and brings the project files up to date.
+   - Add `--force` only after explicit user approval.
+7. Report the engine's written, skipped, and notice output. Then run the bootstrap immediately with `bash "$ROOT/.docsmith/setup.sh"`. It installs uv if missing, creates the doc-site venv at `.docsmith/site/.venv`, installs `.docsmith/site-requirements.txt` (mkdocs, its plugins, and their dependencies), and installs pre-commit with its git hook. Report its full output. A non-zero exit stops init and is reported as a failure. Afterward, `make validate`, `make docs-build`, and `make docs-serve` are available.
 
 ## 3. Initialize the shared roadmap and local tracker
 
@@ -75,4 +100,4 @@ Create the symlink from `ROOT` with `ln -s AGENTS.md CLAUDE.md`. If it fails, re
 
 ## 5. Validate and report
 
-Run `uv run "$ROOT/.docsmith/engine/docsmith.py" --project-root "$ROOT" validate` unscoped and print its full output. A repository is flow-ready only when it reports `FAILURES: 0`; otherwise report findings and direct the user to `fix-findings`. State the Docsmith action, selected local tracker, whether roadmap was created or preserved, guidance file action, and symlink result.
+Run `validate` unscoped and print its full output: `uv run "$ROOT/.docsmith/engine/docsmith.py" --project-root "$ROOT" validate` in `project` mode, and `uv run "$HOME/.docsmith/engine/docsmith.py" --project-root "$ROOT" validate` in `user` mode, with `$DOCSMITH_HOME/engine` instead when that variable is set. Do not rely on the `docsmith` shim here: its directory may not be on `PATH` yet. A repository is flow-ready only when it reports `FAILURES: 0`; otherwise report findings and direct the user to `fix-findings`. State the Docsmith action and engine mode, the user-level install state and what was done to it (user-level mode only), selected local tracker, whether roadmap was created or preserved, guidance file action, and symlink result.

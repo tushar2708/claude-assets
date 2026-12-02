@@ -230,6 +230,25 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Overwrite existing files",
     )
+    scaffold.add_argument(
+        "--engine-mode",
+        choices=config_lib.ENGINE_MODES,
+        default=None,
+        help="Where the engine lives: vendored in the project, or once at "
+        "user level (default: project)",
+    )
+    scaffold.add_argument(
+        "--user-status",
+        action="store_true",
+        help="Report the user-level engine/shim install state "
+        "(needs no project, writes nothing)",
+    )
+    scaffold.add_argument(
+        "--sync-user-engine",
+        action="store_true",
+        help="Install or refresh the user-level engine and the docsmith shim "
+        "(needs no project)",
+    )
 
     hook_check = subparsers.add_parser("hook-check", parents=[global_flags])
     hook_check.add_argument(

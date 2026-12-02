@@ -15,6 +15,7 @@ If the active host is neither Claude Code nor Codex, tell the user this skill ha
 | [Categories](#categories) | The 11 doc categories, lifecycles, and templates |
 | [Evergreen writing rules](#evergreen-writing-rules) | Condensed R-rules for all doc work |
 | [CLI](#cli) | Subcommands, engine locations, exit codes |
+| [Engine location](#engine-location) | Repo-level vs user-level engine, and the scaffold flags for it |
 | [State files](#state-files) | config.json / docmap.json / state.json |
 | [Doc-task protocol](#doc-task-protocol) | The task-queue rules the hook enforces |
 | [Maintaining docmap.json](#maintaining-docmapjson) | Keeping the code-to-doc map current |
@@ -27,7 +28,10 @@ Deterministic, config-driven documentation governance: category templates, everg
 rules, and a Python engine (validate / score / collect / scaffold) with no LLM calls. Per-project
 state lives in `.docsmith/`: `config.json` (human-reviewed), `docmap.json`
 (agent-maintained), `state.json` (machine-only — never hand-edit). The skill and its commands
-write ONLY at project level; they never modify user-level or machine-global state.
+write at project level. The one exception is the explicit user-level engine mode (see
+[Engine location](#engine-location)): its commands write only under `~/.docsmith/` and
+`~/.local/bin/docsmith` (`DOCSMITH_HOME` and `DOCSMITH_BIN_DIR` override both), and never edit
+`~/.claude/settings.json`.
 
 ## Categories
 
@@ -84,6 +88,26 @@ Inside a scaffolded project, run the vendored engine:
 `scaffold --sync-engine`. Exit codes: 0 pass, 1 errors found / threshold failed,
 2 internal error, 3 config not found.
 
+## Engine location
+
+`engine_mode` in `.docsmith/config.json` says where the engine runs.
+
+| Mode | Engine | Hook | Repo holds Python | Make and pre-commit call |
+|------|--------|------|-------------------|--------------------------|
+| `project` (default) | `.docsmith/engine/` | `.claude/hooks/docsmith_hook.py` | yes | `uv run .docsmith/engine/docsmith.py` |
+| `user` | `~/.docsmith/engine/` | the `flow` plugin's `hooks/hooks.json` | no | `docsmith`; skips with a warning when it is missing |
+
+User-level commands. Run them from the plugin copy (`scripts/docsmith.py`), never from the
+installed engine, which has no project templates and refuses to run them:
+
+| Command | Effect |
+|---------|--------|
+| `scaffold --user-status [--json]` | Report `absent`, `broken`, `outdated` or `current`, the changed files and the shim state. Writes nothing |
+| `scaffold --sync-user-engine` | Install or refresh `~/.docsmith/engine/` and the `~/.local/bin/docsmith` shim. Writes nowhere else |
+| `scaffold --engine-mode user` | Scaffold a project without copying the engine or the hook into it. Needs the user-level engine to be `current` or `outdated` |
+
+Update detection compares files, never the engine version number.
+
 ## Link handling (collect / doc-site build)
 
 The `collect` link transform classifies every relative Markdown link before the strict
@@ -109,14 +133,14 @@ never be the cause of a link failure.
 
 ## State files
 
-`config.json` — the project's contract (categories, profile, validators); humans review changes.
+`config.json` — the project's contract (categories, profile, engine mode, validators); humans review changes.
 `docmap.json` — the code-to-doc map; agents maintain it as docs are authored (see below).
 `state.json` — score cache written by `score --update-state`; machine-only, gitignored,
 never hand-edit.
 
 ## Doc-task protocol
 
-The project's PostToolUse hook fires when you edit code mapped in `docmap.json`. Follow its
+The PostToolUse hook (the project's own, or the `flow` plugin's in user-level mode) fires when you edit code mapped in `docmap.json`. Follow its
 task-queue protocol exactly:
 
 1. If a task titled "[docsmith] update <doc path>" already exists in your task list, update its

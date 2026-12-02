@@ -26,6 +26,9 @@ from . import ENGINE_VERSION
 # Relative location of the config file that marks a project root.
 CONFIG_REL_PATH = Path(".docsmith") / "config.json"
 
+# Where the engine lives: vendored per project, or once at user level.
+ENGINE_MODES = ("project", "user")
+
 
 class ConfigNotFoundError(Exception):
     """Raised when no .docsmith/config.json can be located."""
@@ -195,6 +198,7 @@ DEFAULT_CATEGORIES: dict[str, dict[str, Any]] = {
 DEFAULT_CONFIG: dict[str, Any] = {
     "docsmith_version": 1,
     "engine_version": ENGINE_VERSION,
+    "engine_mode": "project",
     "project": {
         "name": "",
         "repo_url": None,
@@ -342,7 +346,7 @@ def load_config(
     Raises:
         ConfigNotFoundError: No config file could be located.
         ValueError: The config file is malformed, has an unknown profile, or
-            declares an unsupported docsmith_version.
+            declares an unsupported docsmith_version or engine_mode.
     """
     if project_root is not None:
         root = Path(project_root).resolve()
@@ -369,6 +373,12 @@ def load_config(
         raise ValueError(
             f"unsupported docsmith_version {merged.get('docsmith_version')!r} "
             f"in '{config_path}' (this engine supports version 1)"
+        )
+
+    if merged.get("engine_mode") not in ENGINE_MODES:
+        raise ValueError(
+            f"unknown engine_mode {merged.get('engine_mode')!r} "
+            f"in '{config_path}' (known modes: {list(ENGINE_MODES)})"
         )
 
     # Step 3: profile fills only the keys the file left unset.
