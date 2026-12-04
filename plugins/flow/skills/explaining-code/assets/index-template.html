@@ -1,7 +1,10 @@
 <!doctype html>
 <!-- explaining-code — landing page for a multi-page site (whole repo / subsystem).
      Replace CAPS placeholders. The landing page orients the reader, pins vocabulary,
-     shows ONE end-to-end pipeline diagram, and links to every section. -->
+     shows ONE end-to-end pipeline diagram, and links to every section.
+     This page is the ZOOM-OUT ROOT: it is the broadest view. Every section page links UP to here
+     ("Builds on") and DOWN to its own sub-pages ("Where to go next"), so the reader can move
+     between overview and detail without losing the thread. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -22,14 +25,15 @@
 <p>WHO uses this system, WHAT outcome they need, and WHICH workload/risk makes the architecture necessary. Label illustrative personas and external workload claims.</p>
 </div>
 
-<!-- Reading key: tell the reader how far to trust each statement. -->
+<!-- Reading key: tell the reader how far to trust each statement (matches references/educational-contract.md). -->
 <div class="card def">
 <span class="boxlabel def">Reading key</span>
 <table>
 <tr><th>Tag</th><th>Meaning</th></tr>
-<tr><td><span class="tag exact">EXACT</span></td><td>Traced to a specific line in the source. Treat as fact.</td></tr>
-<tr><td><span class="tag analogy">ANALOGY</span></td><td>An intuition. Not literally in the code.</td></tr>
-<tr><td><span class="tag note">NOTE</span></td><td>Context from docs/design, not the running code.</td></tr>
+<tr><td><span class="tag exact">CODE</span></td><td>Traced to a source symbol. Treat as fact.</td></tr>
+<tr><td><span class="tag analogy">EXTERNAL</span></td><td>From the product's published documentation, with a named source.</td></tr>
+<tr><td><span class="tag note">ILLUSTRATIVE</span></td><td>A constructed value or scenario that fits the behaviour but was not observed. Never real production data.</td></tr>
+<tr><td><span class="tag note">INFERENCE</span></td><td>A conclusion drawn from the behaviour; the reasoning is stated.</td></tr>
 </table>
 </div>
 
@@ -51,6 +55,19 @@
 <div class="grid">
   <a class="navcard" href="s1-SLUG.html"><div class="n">Section A</div><div class="t">1. SECTION_TITLE</div><div class="d">ONE-LINE SUMMARY.</div></a>
   <!-- repeat per section -->
+</div>
+
+<!-- Glossary: the vocabulary source of truth, one glossary per context. The index is the ZOOM-OUT ROOT —
+     every section page links back here, and to the glossary that owns its terms, so terms are defined once. -->
+<h2 id="glossary">Glossary</h2>
+<p>Every term this site uses is defined, per context, in the glossary. One context owns one glossary; the map lists them and how they relate.</p>
+<div class="card def">
+<span class="boxlabel def">Glossary</span>
+<ul>
+<li><a href="../GLOSSARY-MAP.md">Glossary map</a> — the contexts and their relationships</li>
+<li><a href="../glossary/CONTEXT/GLOSSARY.md">CONTEXT</a> — TERMS</li>
+<!-- repeat per context -->
+</ul>
 </div>
 
 </main>

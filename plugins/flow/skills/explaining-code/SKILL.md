@@ -12,7 +12,26 @@ If the active host is neither Claude Code nor Codex, tell the user this skill ha
 
 Build a documentation site (or a single page) that explains a codebase so a newcomer can follow it. The output is HTML with hand-drawn diagrams. Every sentence is traced to the real source; nothing is guessed.
 
-This skill works in **seven phases, in order**. Each phase has one job and one exit condition. You do not start a phase's work until you have created its task; you do not leave a phase until its exit condition holds. Phase 7 runs a set of gates **one at a time** — a document that fails any gate is not finished.
+This skill works in **eight phases, in order**. Each phase has one job and one exit condition. You do not start a phase's work until you have created its task; you do not leave a phase until its exit condition holds. Phase 7 runs a set of gates **one at a time**, and Phase 8 is a **mandatory second pass** — a per-page quality checklist that every page must answer YES to. A document that fails any gate, or any checklist item, is not finished.
+
+## Create the task list first (mandatory, before any work)
+
+**Create these tasks immediately — before you read any code, before you look at anything else.** Do it now, using these exact titles, in whatever task tracker the harness provides. Pick the tracker from the reference at `../../assets/tracking/README.md` (Claude Code native tasks → `local/claude-tasks.md`; another host → `local/todo-file.md`; plus any declared cloud tracker).
+
+Creating them is **mandatory even though you do not yet understand their details.** You are not expected to know what each task involves at this point — you will learn that as you move through the skill, phase by phase. Create them anyway, with these exact words:
+
+```
+1  Analysis & scope
+2  Fix the vocabulary — the domain-design step
+3  Verify the code against the lexicon
+4  Structure & skeleton
+5  Fill content
+6  Whole-document consistency pass
+7  Run the mechanical gates 7.1–7.13
+8  Mandatory second pass — quality checklist
+```
+
+Then work the list in order: do not start a phase until its task exists, and do not mark a task done until its exit condition holds. The phases below add their sub-tasks as you reach them.
 
 ## Why this discipline exists
 
@@ -41,15 +60,12 @@ Explanation comes first; the code is evidence, not the subject.
 - **Never cite a minified or obfuscated identifier** (e.g. `a$b`, `q58`). It is not a symbol — it has no readable class/function path — so it can never satisfy the citation rule.
 - **Per-project override — source-free.** When the project says the document must be source-free (it must read as if it never saw the code), cite nothing: no file, no symbol, no line number. Everything else in this skill still applies.
 
-## The task tree (mandatory — create tasks as you go)
+## Task details (the sub-tasks each phase adds)
 
-This skill is driven by a task list. Before each phase, record its top-level task and numbered sub-tasks. In Claude Code use its task tools; in Codex use available task tracking or maintain the checklist in the plan artifact. Complete each item before moving on.
-
-Example shape for one run:
+The eight tasks at the top are the spine. Each phase adds its own sub-tasks as you reach it; for reference, the full expansion:
 
 ```
-1  Scope & setup
-2  Fix the vocabulary (the domain-design step, describe-only)
+2  Fix the vocabulary — the domain-design step
    2.1  List every concept the document will name
    2.2  Invoke flow:domain-design for the glossary + context map (describe, never redesign)
    2.3  Assign one canonical term and one owning context per concept
@@ -59,17 +75,13 @@ Example shape for one run:
    3.2  Trace each call into its callee
    3.3  Fill the Verification Log (claim → source symbol)
    3.4  Close the gaps the classification exposed (identity, lifecycle, containment, boundaries)
-4  Structure & skeleton
-5  Fill content
-6  Whole-document consistency pass
-7  Run the gates
-   7.1  Verification gate   7.2  Vagueness gate   7.3  Personification gate
-   7.4  Term-consistency gate   7.5  Undefined-term gate   7.6  Continuity gate   7.7  Attribution gate
-   7.8  Link-integrity gate   7.9  Educational-explanation gate
-   7.10 Derivation gate   7.11 Representation gate   7.12 Entry-point gate   7.13 Configuration-axis gate
+5  Fill content                     — one sub-task per section
+6  Whole-document consistency pass  — one sub-task per section
+7  Run the mechanical gates 7.1–7.13 — one sub-task per gate
+8  Mandatory second pass — quality checklist — one sub-task per checklist item (every answer must be YES)
 ```
 
-Create sub-tasks for Phases 4, 5, and 6 too — one per section of the document, so each section is tracked through writing and the consistency pass.
+Create the per-section sub-tasks for Phases 5 and 6 (one per section) when you build the skeleton in Phase 4, so each section is tracked through writing and the consistency pass.
 
 ---
 
@@ -123,7 +135,7 @@ Read `references/writing-rules.md` first (it defines what counts as a verified c
 **Goal:** get the shape right before filling it, so you never discover mid-write that a term is used before it is defined.
 
 1. **Derive the structure from the context map.** Map each context to a page or a section; a context owns its vocabulary, so its concepts are defined there and linked, never re-explained, from elsewhere. Cross-context links come from the context map's relationships. Order the sections so each uses only terms defined earlier or in its own context page. A good default order within a context: orientation/basics → the concrete objects the system keeps → each object's exact shape → the flow(s) step by step → the algorithms/maths → any claims the project makes about itself.
-2. Copy the shared shell from `assets/` (`style.css`, the page template, the index template). Never invent a new look — consistency across pages and across runs comes from reusing this shell.
+2. Copy the shared shell from `assets/` (`style.css`, the page template, the index template). Never invent a new look — consistency across pages and across runs comes from reusing this shell. The templates show the mandatory **zoom links**: a "Builds on" line (zoom **out** — up to the context this page assumes) and a "Where to go next" block plus clickable diagram stages (zoom **in** — down to the pages that explain this page's parts). Every page carries both.
 3. Write the **skeleton only**: every section heading plus its reader question, the problem it solves, and the running example's state-in/state-out from the Explanation Brief. For the whole-repo site, also write the landing page with product/workload orientation, navigation cards to each section, and (if the flow is non-trivial) one end-to-end pipeline diagram placeholder.
 4. Read the skeleton top to bottom and confirm the order reads right.
 
@@ -181,7 +193,30 @@ Read the **entire finished document** top to bottom, as a reader with no prior c
 12. **Entry-point gate** — every page defines or links every concept it uses; no page depends on a prior page.
 13. **Configuration-axis gate** — every behavioral claim states the configuration axis it holds on; no branch is presented as the whole system.
 
-**Exit condition:** all thirteen gates pass. Only now do you show the user the file path and a one-line summary.
+**Exit condition:** all thirteen gates pass. Then run Phase 8 — do not present the document until Phase 8 also passes.
+
+## Phase 8 — The mandatory second pass (quality checklist)
+
+**Goal:** catch the low-effort failures that survive every earlier phase — the ones a model writes past even with the rule in front of it. This is a **second, independent pass over the finished document, page by page, read as a stranger.** It is mandatory and not skippable. The mechanical gates (Phase 7) are greps; this pass is the holistic read they cannot do.
+
+For **every page**, answer every question below. **Every answer must be YES.** A single NO sends the page back for repair, and the whole pass re-runs on that page. Track each question as a sub-task.
+
+1. **End-to-end, no assumptions.** Does this page explain its topic end to end, so a reader needs no other page to follow it — and does every concept it uses get defined on the page or linked to the page that owns it? (No assumed prior reading.)
+2. **Zoom out, then in.** Does the page open with the problem and the context in plain language, and only then zoom into the mechanism, the exact objects, and the code?
+3. **Not too zoomed in.** Does the page avoid opening at code-level detail — no identifier, file, or symbol appears before the concept it names is explained?
+4. **Not too zoomed out.** Does the page go all the way down to the concrete code-level detail — the real fields, values, symbols, and steps — instead of stopping at a high-level description?
+5. **Concept before code.** Wherever a source symbol appears, is the concept explained first and the symbol given as evidence second?
+6. **Derived, not stated.** Is every term defined before its first use, and is every value built from what precedes it with its origin labelled (input / configuration / constant / derived)?
+7. **Symbols, never line numbers.** Is every citation a source symbol (`file:class/struct:function/method`) — never a line number, never a minified/obfuscated identifier? (In source-free mode: no citation at all.)
+8. **One owner per concept.** Does each concept have exactly one canonical term and one owning context, and is no concept explained in two places (the second place links to the first)?
+9. **Horizontal, whole-flow diagrams.** Is every diagram a left-to-right, horizontally scrollable, full-size diagram that shows the entire flow — every branch drawn and rejoined — never top-to-bottom, never shrunken to fit, never a partial flow?
+10. **Diagrams show relationships.** Does every diagram encode a transformation, relationship, decision, or state transition — with a labelled arrow between the boxes that relate — rather than a list of parts?
+11. **Configuration axes.** Is every behavioral claim qualified across the configuration axes it depends on (deployment, mode, feature flags, configuration), with no single branch presented as the whole system?
+12. **Verified, not guessed.** Is every factual sentence backed by a Verification Log row — read from the code, never from a name, a comment, or memory?
+13. **Running example.** Does the running example appear in every appropriate section and advance its state each time, rather than repeat as decoration?
+14. **No filler.** Does the vague-word grep return nothing, and is every statement concrete (a real value or operation, not a hand-wave)?
+
+**Exit condition:** every page answers YES to all fourteen questions. Only now do you show the user the file path and a one-line summary.
 
 ---
 

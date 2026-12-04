@@ -1,7 +1,9 @@
 <!doctype html>
 <!-- explaining-code — single feature page / one section page.
      Replace the CAPS placeholders. Keep the structure identical across pages.
-     Section order: abstract → objects it touches → one pipeline diagram → exact steps (with the running example) → comparison → sources. -->
+     Section order: abstract → zoom-out ("Builds on") + vocabulary links → objects it touches → one
+     horizontal pipeline diagram → exact steps (with the running example) → comparison → zoom-in
+     ("Where to go next") → sources. Every page links both UP (context it assumes) and DOWN (its parts). -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -22,7 +24,13 @@
 
 <h1>SECTION_NUMBER. SECTION_TITLE</h1>
 <p class="lead">ONE true plain-language sentence that orients a newcomer — the accurate abstract.</p>
-<p class="muted">Entry point <code>ENTRY_FUNCTION()</code> (<span class="src">FILE:LINE</span>).</p>
+
+<!-- Two mandatory muted lines that wire this page into the rest of the document. Every page is an
+     entry point: a reader may open this page first, so the context must be reachable from here.
+     ZOOM OUT — "Builds on" links UP to the pages this one assumes (the broader context it zooms out from).
+     VOCABULARY — link the glossary/context that OWNS this page's terms, so terms are never re-defined here. -->
+<p class="muted">Builds on <a href="PREREQ.html">Section M — TITLE</a> and <a href="PREREQ2.html">Section K — TITLE</a>.</p>
+<p class="muted">Vocabulary: <a href="../GLOSSARY-MAP.md">glossary map</a> · <a href="../glossary/DOMAIN/GLOSSARY.md">DOMAIN glossary</a>.</p>
 
 <!-- Required teaching contract: identify the problem before introducing the mechanism. -->
 <div class="card cmp">
@@ -40,7 +48,19 @@
 <p>How they connect: RELATIONSHIP_SENTENCE.</p>
 </div>
 
-<!-- One horizontal, scrollable pipeline diagram (see references/diagram-grammar.md). Real values, clickable stages. -->
+<!-- Recommended when the page has numbers, constants, or computed values: state every value's origin,
+     so nothing is "stated" that should be "derived" (see the derivation rule / Gate 7.10). -->
+<div class="card def">
+<span class="boxlabel def">Provenance</span>
+<table>
+<tr><th>Value</th><th>Origin</th><th>Kind</th></tr>
+<tr><td><code>VALUE</code></td><td>WHERE IT COMES FROM</td><td>CLIENT / CONFIG / CONSTANT / DERIVED</td></tr>
+</table>
+</div>
+
+<!-- One horizontal, scrollable pipeline diagram (see references/diagram-grammar.md). Real values, clickable stages.
+     ZOOM IN — wrap each stage box in <a href="DETAIL.html#anchor"> so the reader can drill from this overview
+     DOWN into the page that explains that stage, then come back. Every stage that has its own page links to it. -->
 <h2>The flow</h2>
 <div class="diagram">
 <svg viewBox="0 0 1800 400" width="1800" height="400" role="img" aria-label="DESCRIBE THE DIAGRAM">
@@ -56,7 +76,7 @@
 <div class="card">
 <table>
 <tr><th>#</th><th>What happens, on EXAMPLE_NAME</th><th>Source</th></tr>
-<tr><td>1</td><td>ACTOR does OPERATION on DATA_STRUCTURE, producing CONCRETE_RESULT.</td><td>FILE:LINE</td></tr>
+<tr><td>1</td><td>ACTOR does OPERATION on DATA_STRUCTURE, producing CONCRETE_RESULT.</td><td><span class="src">FILE:Class.Method</span></td></tr>
 </table>
 </div>
 
@@ -77,6 +97,16 @@
 <tr><th></th><th>FAMILIAR_THING</th><th>THIS</th></tr>
 <tr><td>ASPECT</td><td>…</td><td>…</td></tr>
 </table>
+</div>
+
+<!-- ZOOM IN index: the pages that explain this page's parts, or the next stage, in more detail.
+     Every page ends with one of these so the reader keeps drilling in without losing the thread. -->
+<div class="card def">
+<span class="boxlabel def">Where to go next</span>
+<ul>
+<li><a href="DETAIL.html">Section P — TITLE</a> — the sub-part this page zooms out from.</li>
+<li><a href="NEXT.html">Section N — TITLE</a> — the next stage of the flow.</li>
+</ul>
 </div>
 
 <div class="bar">

@@ -20,6 +20,8 @@ h2 { font-size: 19px; margin: 36px 0 8px; border-bottom: 1px solid var(--line); 
 h3 { font-size: 16px; margin: 20px 0 4px; color: #333; }
 p, li { color: var(--fg); }
 .muted { color: var(--muted); font-size: 13.5px; }
+.muted a { color: var(--accent); text-decoration:none; }
+.muted a:hover { text-decoration:underline; }
 .lead  { font-size: 16px; }
 
 /* top bar: back-to-index + prev/next */
