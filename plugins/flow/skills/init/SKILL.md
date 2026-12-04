@@ -49,14 +49,20 @@ Locate `../docs/scripts/docsmith.py` relative to this skill, and call it `SCAFFO
    | `broken` | List the missing files. Ask "Repair". On yes, run `--sync-user-engine`. On no, stop. |
 
    A `shim.state` of `foreign` means a file that Docsmith did not write is at the shim path: the sync leaves it alone. Report its path, and tell the developer to run the engine as `uv run ~/.docsmith/engine/docsmith.py`. Report the sync's notice when the shim directory is not on `PATH`.
-4. Ask one confirmation for the complete setup. Ask a follow-up only when the user requests customization; all components default to included.
-5. Write `/tmp/docsmith-scaffold-answers.json` with `profile: "full"`, `site_enabled: true`, `wire_precommit: true`, and `install_hook: true` only for Claude Code in `project` mode. User-level mode, Codex and fallback hosts use `install_hook: false`.
+4. Ask two separate questions:
+   - One confirmation for the complete setup. Ask a follow-up only when the user requests customization; the other components default to included.
+   - One single-select question, "Wire up the documentation site?", with these options and previews:
+     - "Wire up the site": preview `enables the mkdocs doc site`, `repo gets: .docsmith/site-requirements.txt and a doc-site venv at .docsmith/site/.venv (mkdocs and its plugins, needs network)`, and `a docsmith-collect-render pre-commit hook`.
+     - "No site": preview `site disabled: no mkdocs install, no site venv, no collect-render hook`.
+
+   Take `site_enabled` from this question only. Never infer it from the setup confirmation, from the engine mode, or from a default. If the question gets no answer, ask it again; do not scaffold.
+5. Write `/tmp/docsmith-scaffold-answers.json` with `profile: "full"`, `site_enabled` set to the answer from step 4 (`true` only when the user chose "Wire up the site"), `wire_precommit: true`, and `install_hook: true` only for Claude Code in `project` mode. User-level mode, Codex and fallback hosts use `install_hook: false`.
 6. Run `uv run "$SCAFFOLD" scaffold --project-root "$ROOT" --non-interactive --answers /tmp/docsmith-scaffold-answers.json`, plus the flags that apply:
    - New install: add `--engine-mode user` for user-level mode, and `--adopt` when step 1 found a documentation tree.
    - Existing `project` install: add `--sync-engine`, which refreshes only the vendored engine and leaves `config.json` and the project files as they are. Tell the developer that `/flow:update` brings those up to date too.
    - Existing `user` install: add no flag and skip this scaffold run. Step 3 already refreshed or kept the engine, and a scaffold run would refresh it against the developer's choice. Tell the developer that `/flow:update` stamps the engine version and brings the project files up to date.
    - Add `--force` only after explicit user approval.
-7. Report the engine's written, skipped, and notice output. Then run the bootstrap immediately with `bash "$ROOT/.docsmith/setup.sh"`. It installs uv if missing, creates the doc-site venv at `.docsmith/site/.venv`, installs `.docsmith/site-requirements.txt` (mkdocs, its plugins, and their dependencies), and installs pre-commit with its git hook. Report its full output. A non-zero exit stops init and is reported as a failure. Afterward, `make validate`, `make docs-build`, and `make docs-serve` are available.
+7. Report the engine's written, skipped, and notice output. Then run the bootstrap immediately with `bash "$ROOT/.docsmith/setup.sh"`. It installs uv if missing and installs pre-commit with its git hook. Only when the site is enabled does it also create the doc-site venv at `.docsmith/site/.venv` and install `.docsmith/site-requirements.txt` (mkdocs, its plugins, and their dependencies); when the site is not enabled, the engine writes no `site-requirements.txt` and the script skips the venv. Report its full output. A non-zero exit stops init and is reported as a failure. Afterward, `make validate` is available. `make docs-build` and `make docs-serve` need the doc-site venv, so they work only when the site is enabled.
 
 ## 3. Initialize the shared roadmap and local tracker
 
@@ -87,8 +93,8 @@ Handle `AGENTS.md` and `CLAUDE.md` as follows:
 
 | Starting state | Action |
 | --- | --- |
-| Neither exists | Create `AGENTS.md` with the block and create relative `CLAUDE.md → AGENTS.md` symlink. |
-| AGENTS.md regular; CLAUDE.md absent | Update AGENTS.md block and create that relative symlink. |
+| Neither exists | Create `AGENTS.md` with the block; create no `CLAUDE.md`. |
+| AGENTS.md regular; CLAUDE.md absent | Update AGENTS.md block; create nothing else. |
 | CLAUDE.md resolves to AGENTS.md | Update AGENTS.md block; preserve link. |
 | CLAUDE.md links to missing AGENTS.md | Create AGENTS.md block; preserve link. |
 | AGENTS.md links to CLAUDE.md | Update the real CLAUDE.md block; preserve links. |
@@ -96,8 +102,8 @@ Handle `AGENTS.md` and `CLAUDE.md` as follows:
 | Both regular files | Ask whether to update both or AGENTS.md only; never overwrite either outside its markers. |
 | CLAUDE.md resolves elsewhere | Ask before modifying either file. |
 
-Create the symlink from `ROOT` with `ln -s AGENTS.md CLAUDE.md`. If it fails, report and stop; never copy the file. Verify an expected link using `readlink CLAUDE.md` and report its result.
+Never create a `CLAUDE.md` file or a symlink between `AGENTS.md` and `CLAUDE.md`. Only preserve a link that already exists.
 
 ## 5. Validate and report
 
-Run `validate` unscoped and print its full output: `uv run "$ROOT/.docsmith/engine/docsmith.py" --project-root "$ROOT" validate` in `project` mode, and `uv run "$HOME/.docsmith/engine/docsmith.py" --project-root "$ROOT" validate` in `user` mode, with `$DOCSMITH_HOME/engine` instead when that variable is set. Do not rely on the `docsmith` shim here: its directory may not be on `PATH` yet. A repository is flow-ready only when it reports `FAILURES: 0`; otherwise report findings and direct the user to `fix-findings`. State the Docsmith action and engine mode, the user-level install state and what was done to it (user-level mode only), selected local tracker, whether roadmap was created or preserved, guidance file action, and symlink result.
+Run `validate` unscoped and print its full output: `uv run "$ROOT/.docsmith/engine/docsmith.py" --project-root "$ROOT" validate` in `project` mode, and `uv run "$HOME/.docsmith/engine/docsmith.py" --project-root "$ROOT" validate` in `user` mode, with `$DOCSMITH_HOME/engine` instead when that variable is set. Do not rely on the `docsmith` shim here: its directory may not be on `PATH` yet. A repository is flow-ready only when it reports `FAILURES: 0`; otherwise report findings and direct the user to `fix-findings`. State the Docsmith action and engine mode, the user-level install state and what was done to it (user-level mode only), selected local tracker, whether roadmap was created or preserved, and the guidance file action.

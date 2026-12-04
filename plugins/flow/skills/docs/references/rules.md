@@ -163,7 +163,7 @@ Exceptions:
 
 - `/flow:fix-findings` is a user-invoked mechanical autofix command and may apply its mechanical edits
   directly; if it delegates any edit, only to `flow:docsmith-doc-author`.
-- `/flow:init` writes `AGENTS.md` and the CLAUDE.md link itself because they are agent-instruction files,
-  not governed docs.
+- `/flow:init` writes the Flow block in `AGENTS.md` (or `CLAUDE.md`) itself because they are agent-instruction
+  files, not governed docs.
 
 No exception ever allows `general-purpose`.

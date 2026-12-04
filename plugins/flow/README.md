@@ -39,7 +39,7 @@ claude plugin install flow@claude-assets --scope user
 ## One-time project setup
 
 1. Run `/flow:init`. It scaffolds or refreshes `.docsmith/`, initializes `roadmap.md` and its local tracker declaration,
- writes the Flow block in `AGENTS.md`, and links `CLAUDE.md` to `AGENTS.md` where appropriate.
+ and writes the Flow block in `AGENTS.md` (or in `CLAUDE.md` when that is the only guidance file).
 
 `/flow:spec` stops and asks you to run `/flow:init` when docsmith is not set up.
 
