@@ -457,8 +457,8 @@ In this mode:
    - Example: "Given room A is booked 9:00 to 10:00, when Kim books 9:30 to 10:30, what must happen: reject it, or shorten it to 10:00 to 10:30?"
 4. **Cross-reference with the code.**
    - Trigger: the user states how something works today.
-   - Do: check the code. Finding it is your job: use a sub-agent, as the `grilling` skill says for facts. If the code disagrees, quote the `file:line` and ask which is right.
-   - Example: "You said a booking can be partly cancelled. `internal/booking/cancel.go:41` cancels the whole booking. Which is right?"
+   - Do: check the code. Finding it is your job: use a sub-agent, as the `grilling` skill says for facts. If the code disagrees, quote the source symbol (`file:class/struct:function/method` — never a line number) and ask which is right.
+   - Example: "You said a booking can be partly cancelled. `internal/booking/cancel.go:CancelBooking` cancels the whole booking. Which is right?"
 5. **Update the glossary inline.**
    - Trigger: a term is resolved: new, renamed, merged, or split.
    - Do: edit the glossary file at once, in the format of `references/glossary-format.md`. One entry per term, with a definition of one or two sentences and an `_Avoid_` list. Leave `_Kind_` out of an entry whose kind is not decided yet. Step 4 of the Procedure adds it. Write the fields from the "Term fields" section of the format file (`_Actor_`, `_States_`, `_Contains_`, `_Refers to by ID_`, `_Raised when_`, `_Carries_`) only when the user's answers settle them. Otherwise leave them off. With a rename, follow the rename rule in the format file.

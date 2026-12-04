@@ -44,7 +44,7 @@ For the landing page / feature overview. Lay stages **top to bottom** so the who
 ```html
 <a href="s3-store.html"><rect x="110" y="48" width="400" height="56" rx="8" fill="#e8f0fd" stroke="#2f6fde"/>
   <text x="126" y="72">1. parse the request</text>
-  <text x="126" y="92" class="small">str → Request struct (handler.go:40)</text></a>
+  <text x="126" y="92" class="small">str → Request struct (handler.go:Handler.Serve)</text></a>
 <line x1="310" y1="104" x2="310" y2="128" stroke="#5a5a66" marker-end="url(#ar)"/>
 ```
 
@@ -68,6 +68,12 @@ To show behavior that depends on **state and events**, not a straight line — a
 
 Wrap each pipeline stage in an `<a href="target.html#anchor">` so a reader can jump from the overview to the detail. Confirm every link resolves during Phase 7.
 
-## Responsiveness
+## Sizing — horizontal, scrollable, full size
 
-Set a `viewBox` and let the SVG scale (`svg { width:100%; height:auto }` is in the stylesheet). Keep diagrams within ~1000 user units wide so they fit a laptop without horizontal scroll; prefer taller-and-narrower over wide for pipelines.
+Every diagram is a **long horizontal diagram inside a horizontally scrollable box**. The reader sees the whole picture at full size and scrolls (or zooms) — never a diagram shrunken to fit.
+
+- **Give the `<svg>` explicit `width` and `height` equal to its `viewBox`** — e.g. `viewBox="0 0 1800 400" width="1800" height="400"`. The stylesheet sets `svg { max-width:none }`, so the SVG keeps that size and overflows its container; without the `width`/`height` it would shrink to 100% and the box would never scroll.
+- **Wrap it in a scrollable box**: `<div class="card">` (already `overflow-x:auto`) or `<div class="diagram">`.
+- **Lay flows left to right**, not top to bottom. Width is free; height is not.
+- **Show every branch.** Where a flow forks, draw both paths fully and rejoin them — never leave a branch implied or draw only one side.
+- Real values on every node and edge (see above).

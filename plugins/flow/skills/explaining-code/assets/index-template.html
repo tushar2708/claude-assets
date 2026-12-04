@@ -14,7 +14,7 @@
 
 <h1>PROJECT_NAME, explained</h1>
 <p class="lead">ONE sentence: what this document explains and who it is for.</p>
-<p class="muted">Source analysed: <code>REPO_PATH</code>. Every mechanism statement is traced to a <code>file:line</code>.</p>
+<p class="muted">Source analysed: <code>REPO_PATH</code>. Every mechanism statement is traced to its source symbol.</p>
 
 <!-- Product/workload orientation: explain the reader's real-world problem before implementation terms. -->
 <div class="card cmp">
@@ -33,15 +33,16 @@
 </table>
 </div>
 
-<!-- The whole journey in one vertical diagram. Clickable stages, real values. -->
+<!-- The whole journey in one horizontal, scrollable diagram. Clickable stages, real values. -->
 <h2 id="journey">The whole flow (one example, one picture)</h2>
 <p>State the exact running input and its expected result. Every stage below must show how that same input changes state, makes a decision, or crosses a boundary.</p>
-<div class="card">
-<svg viewBox="0 0 640 FLOW_HEIGHT" role="img" aria-label="End-to-end pipeline">
+<div class="diagram">
+<svg viewBox="0 0 1800 FLOW_HEIGHT" width="1800" height="FLOW_HEIGHT" role="img" aria-label="End-to-end pipeline">
   <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a5a66"/></marker></defs>
-  <!-- stages top-to-bottom; wrap each in <a href="sN-….html"> ; put the core value + file:line in each.
-       Branching process: start with the shared entry, then a decision/branch node (diamond) that forks
-       into the parallel paths side by side; each path's first box links to that path's overview page. -->
+  <!-- stages LEFT-TO-RIGHT; wrap each in <a href="sN-….html"> ; put the core value + source symbol in each.
+       width/height MUST equal the viewBox so the SVG keeps full size and the .diagram box scrolls.
+       Branching process: shared entry, then a decision/branch node (diamond) that forks
+       into the parallel paths ABOVE and BELOW; each path's first box links to that path's overview page. -->
 </svg>
 </div>
 

@@ -1,17 +1,23 @@
-# The eight gates
+# The thirteen gates
 
-Phase 7 runs these gates **one at a time**, each as its own sub-task. A gate that fails sends you back to fix the document, after which you re-run that gate. You present nothing until all eight pass. The gates are mechanical on purpose: they catch the failures that judgment alone misses once a document is long.
+Phase 7 runs these gates **one at a time**, each as its own sub-task. A gate that fails sends you back to fix the document, after which you re-run that gate. You present nothing until all thirteen pass. The gates are mechanical on purpose: they catch the failures that judgment alone misses once a document is long.
 
 Set `DOCS` to the folder (or file) you are checking, e.g. `DOCS=docs/<topic>`.
 
 ## Gate 7.1 — Verification
 
-Every factual sentence maps to a `claim → file:line` row in your Verification Log.
+Every factual sentence maps to a `claim → source symbol` row in your Verification Log, and every citation is a symbol — never a line number.
 
 - Walk the document section by section. For each sentence that states how the system behaves, point to its Verification Log row.
 - A sentence with no row is either unverified (go read the code and verify, or cut it) or it is genuinely non-factual (an analogy, clearly tagged).
+- Every citation is `file:class/struct:function/method`. A bare file, a line number (`:40`, `L40`), or a minified identifier (`q58`, `a$b`) fails — unless the project is in source-free mode, in which case there must be no citation at all.
 
-**Pass:** no factual sentence lacks a source.
+```bash
+# no line-number citations anywhere (fails on foo.go:40, foo.go:L40, .py:12 etc.)
+grep -rnE '[A-Za-z0-9_./-]+\.(go|py|ts|js|java|rb|rs|c|cpp|h|yaml|yml|json|tf|html):[0-9]+' "$DOCS" | grep -viE 'https?:|viewBox|aria'
+```
+
+**Pass:** no factual sentence lacks a source; no citation is a line number or a minified identifier (or, in source-free mode, there are no citations).
 
 ## Gate 7.2 — Vagueness
 
@@ -103,6 +109,45 @@ This gate catches a failure that source verification cannot: a document can cite
 
 ---
 
-## After all eight pass
+## Gate 7.10 — Derivation
+
+Nothing is used before it is derived. Every term is defined before its first use, and every value is built from what precedes it with its origin labelled.
+
+- For each formula or computed value, confirm every input is introduced before the formula, and that the value carries its origin: input / configuration / constant / derived.
+- A formula whose terms appear for the first time *inside* the formula fails; so does a value with no stated origin.
+
+**Pass:** no term or value is used before it is derived, and every value names where it comes from.
+
+## Gate 7.11 — Representation
+
+Every diagram teaches a transformation, relationship, decision, or state transition — never a list of parts.
+
+- For each diagram, ask what it *encodes*: an arrow that moves data, a labelled decision, a state change, a containment/cardinality. A diagram that is a set of boxes with no labelled arrows between them fails.
+- Confirm every arrow is labelled with what moves or what triggers it, and that the diagram is full size inside a horizontally scrollable box (explicit `width`/`height` equal to the `viewBox`; not shrunk to fit).
+
+**Pass:** no diagram merely enumerates components; every arrow is labelled; every diagram scrolls at full size.
+
+## Gate 7.12 — Entry point
+
+Every page defines or links every concept it uses. No page depends on a prior page.
+
+- For each page, list the concepts it names; for each, confirm it is defined on the page or linked to the page that owns it.
+- A page whose first paragraph uses a term only defined on an earlier page fails.
+
+**Pass:** any page, opened alone, gives the reader every concept it uses — inline or by link.
+
+## Gate 7.13 — Configuration axis
+
+Every behavioral claim states the axis it holds on. No branch is presented as the whole system.
+
+- Identify the axes the system varies on (deployment target, mode, feature flags, configuration).
+- For each behavioral claim, confirm it either holds on all branches or names the branch it holds on.
+- A claim that describes one branch as the universal behavior fails.
+
+**Pass:** every behavioral claim is qualified across the configuration axes it depends on, and simplifications are labelled as simplifications.
+
+---
+
+## After all thirteen pass
 
 Open the document in a browser once to confirm diagrams render and links work, then tell the user the file path and a one-line summary of what the document covers. Do not ask the user to proofread for the problems these gates check — that is your job, done here.

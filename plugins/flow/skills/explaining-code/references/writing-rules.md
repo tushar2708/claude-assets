@@ -15,7 +15,7 @@ Every sentence that states how the system works must name four things:
 | **Actor** | Who performs the action? | the code / the LLM / the graph library / the store / the compiler |
 | **Data structure** | On what, exactly? | a list, one slot of an array, a row, an edge attribute |
 | **Concrete value or operation** | What value or step, in numbers or exact operation? | `× 0.05`, "the top 5 by score", "a dot product" |
-| **Source** | Where is this in the code? | `file.py:123` |
+| **Source** | Where is this in the code? | `limiter.go:RateLimiter.Allow` (a source symbol — never a line number) |
 
 If you cannot fill all four, you do not understand the step yet — go read the code.
 
@@ -72,7 +72,7 @@ This enforces "one concept, one word" at the sentence level. You will often meet
 
 ## What counts as a verified claim (Phase 3)
 
-A claim is verified only when you have **opened the exact lines that implement it** in this repository and recorded `claim → file:line` in the Verification Log. These do **not** count:
+A claim is verified only when you have **opened the code that implements it** in this repository and recorded `claim → source symbol` in the Verification Log. The symbol is `file:class/struct:function/method`; a line number is never a citation (it drifts on every edit). These do **not** count:
 
 - a function or variable name that sounds like the behavior;
 - a comment or docstring (comments drift; read the code the comment describes);
@@ -83,7 +83,7 @@ If a claim cannot be verified from the source, either leave it out or mark it ex
 
 ### Declarative sources (Ansible, systemd units, CloudFormation, Bicep, Terraform)
 
-For a declarative file the **resource or task declaration is the behavior** — there is no imperative body to read past it, so the declaration is the verified source (cite its `file:line`). But order and side effects are **not** the line order: trace them through the mechanism. In Ansible, a task that changes a file and `notify`s a handler only restarts the service when the handler runs — follow `notify → handler → meta: flush_handlers` to know *when*. In CloudFormation/Bicep, resource order follows `DependsOn`/references, not file position. Verify the trigger chain, not the top-to-bottom reading.
+For a declarative file the **resource or task declaration is the behavior** — there is no imperative body to read past it, so the declaration is the verified source (cite its source symbol). But order and side effects are **not** the line order: trace them through the mechanism. In Ansible, a task that changes a file and `notify`s a handler only restarts the service when the handler runs — follow `notify → handler → meta: flush_handlers` to know *when*. In CloudFormation/Bicep, resource order follows `DependsOn`/references, not file position. Verify the trigger chain, not the top-to-bottom reading.
 
 ---
 

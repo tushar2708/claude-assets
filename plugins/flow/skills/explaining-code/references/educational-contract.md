@@ -41,7 +41,7 @@ Before creating any output page, create this working artifact next to the Term L
 - Illustrative adaptation: only when a real input needs safe product context; label it as illustrative.
 
 ## Evidence classes
-- CODE: behavior verified in checked-out source, with `file:line`.
+- CODE: behavior verified in checked-out source, with a source symbol (`file:class/struct:function/method`; never a line number).
 - EXTERNAL: published workload/product claim, with a direct named source/link.
 - ILLUSTRATIVE: teaching persona, value, or scenario; never present it as observed production data.
 - INFERENCE: conclusion drawn from evidence; label the reasoning.
@@ -125,7 +125,7 @@ In addition to `diagram-grammar.md`:
 
 Keep these evidence classes visible whenever mixing code, published context, and teaching examples:
 
-- Mark checked-source claims with a repository `file:line`.
+- Mark checked-source claims with a source symbol (`file:class/struct:function/method`; never a line number).
 - Link external product/workload figures to their authoritative published source.
 - Label teaching personas and fabricated-but-realistic values as illustrative.
 - Label conclusions that go beyond literal source behavior as inferences and state the evidence behind them.

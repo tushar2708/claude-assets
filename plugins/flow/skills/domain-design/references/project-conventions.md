@@ -10,7 +10,7 @@ Read this whole file in Step 0, before you choose a design. The skill sets the s
 
 **Form of the request.** Ask through the `grilling` skill, in this form:
 
-> I see this pattern to do `<something>` in `<file:line>`. I believe I should do things differently for `<reason>`. Should I do it?
+> I see this pattern to do `<something>` in `<file:class/struct:function/method>`. I believe I should do things differently for `<reason>`. Should I do it?
 
 Include the options and your recommendation. If the user says no, follow the existing pattern.
 
@@ -98,12 +98,12 @@ Rules:
 
 **Output of this part:** the "Project conventions" table in `design.md`:
 
-| Topic | Existing example (`file:line`) | Rule I will follow | Differs from this skill? |
+| Topic | Existing example (source symbol) | Rule I will follow | Differs from this skill? |
 |---|---|---|---|
-| Use-case shape | `internal/orders/confirm.go:20` | A struct with a `Run` method | No |
-| Error wrapping | `internal/orders/errors.go:8` | Sentinel errors with `%w` | No |
-| Clock | `internal/clock/clock.go:5` | Reuse the existing `Clock` | No |
-| Fakes | `internal/orders/fakes_test.go:12` | Mocks generated per test | Yes. Asked the user: kept the project's mocks for this feature |
+| Use-case shape | `internal/orders/confirm.go:ConfirmOrder.Run` | A struct with a `Run` method | No |
+| Error wrapping | `internal/orders/errors.go:ErrOrderNotFound` | Sentinel errors with `%w` | No |
+| Clock | `internal/clock/clock.go:Clock` | Reuse the existing `Clock` | No |
+| Fakes | `internal/orders/fakes_test.go:fakeOrderRepo` | Mocks generated per test | Yes. Asked the user: kept the project's mocks for this feature |
 
 (The rows above show the shape of the table. They are not a real project.)
 
