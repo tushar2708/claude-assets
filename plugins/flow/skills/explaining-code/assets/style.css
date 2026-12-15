@@ -86,3 +86,26 @@ svg a:hover rect, svg a:hover circle { stroke-width:3.5; }
 
 .src { font:11.5px ui-monospace,Menlo,monospace; color:var(--muted); }
 ul { margin:6px 0; } li { margin:3px 0; }
+
+/* annotated code / prompt / pseudocode — see references/annotated-code.md.
+   Highlight a part; hovering it shows a comment box next to it (Google-Docs style). */
+.ann { margin:12px 0; border:1px solid var(--line); border-radius:8px; background:var(--card); position:relative; }
+.ann pre { margin:0; border-radius:8px; overflow:visible; white-space:pre-wrap; word-break:break-word; }
+.ann .hl { position:relative; border-radius:3px; padding:0 2px; cursor:help; }
+.ann .hl-var  { background:rgba(47,111,222,.35);  box-shadow:0 0 0 1px #2f6fde inset; }
+.ann .hl-cond { background:rgba(163,90,0,.42);     box-shadow:0 0 0 1px #d98a1f inset; }
+.ann .hl-opt  { background:rgba(122,79,208,.38);   box-shadow:0 0 0 1px #9a72e0 inset; }
+.ann .hl-note { background:rgba(198,40,40,.38);    box-shadow:0 0 0 1px #e06a6a inset; }
+.ann .hl .cmt { position:absolute; left:calc(100% + 8px); bottom:calc(100% + 8px); z-index:30;
+  width:290px; max-width:60vw; display:none; text-align:left;
+  background:#fff6c2; color:#4a3b00; border:1px solid #e2c541; border-left:4px solid #e2c541;
+  border-radius:6px; padding:8px 10px;
+  font:12px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif; box-shadow:0 6px 18px rgba(0,0,0,.25); }
+.ann .hl:hover .cmt, .ann .hl:focus-within .cmt { display:block; }
+.ann .hl .cmt::after { content:""; position:absolute; left:10px; top:100%;
+  border:6px solid transparent; border-top-color:#e2c541; }
+.ann .hl .cmt b { color:#8a6d00; }
+.ann .hl .cmt code { background:#f3e7a8; color:#4a3b00; }
+.ann-legend { font-size:11.5px; color:var(--muted); padding:6px 14px; border-top:1px solid var(--line); }
+.ann-legend .swatch { display:inline-block; width:10px; height:10px; border-radius:2px; margin:0 3px 0 10px; vertical-align:middle; }
+.ann-legend .swatch:first-child { margin-left:0; }

@@ -156,6 +156,8 @@ Every sentence must satisfy all four rules:
 
 Use the shared diagram grammar in `references/diagram-grammar.md` and the diagram contract in `references/educational-contract.md`: hand-authored inline SVG (not a diagram library) laid out **horizontally at full size inside a horizontally scrollable box** (give the `<svg>` `width`/`height` equal to its `viewBox`, wrap it in `.diagram`), fixed colors/shapes per node kind, every stage box clickable to its section or detail page, and **real values shown, never placeholders alone**. A diagram must teach a transformation, decision, state transition, or collaboration—not merely list components. Pick the diagram type by what you are explaining: a **pipeline/flow** (with branch, parallel, and external-service nodes for control flow), a **sequence/collaboration** diagram for numbered runtime interactions across actors, or a **state-transition table** for retries, idempotency, and resume. Thread the running example through text and diagrams.
 
+When a section shows a code block, prompt, template, or pseudocode whose parts need explaining, use the annotated block in `references/annotated-code.md`: highlight each part, give it a numbered marker, and add a matching note. A **conditional** part must state the exact condition it depends on. For a plain block with no commentary, use a normal `<pre>`.
+
 **Exit condition:** every section filled; every factual sentence maps to a Verification Log line; the running example appears throughout.
 
 ## Phase 6 — Whole-document consistency pass
@@ -192,6 +194,7 @@ Read the **entire finished document** top to bottom, as a reader with no prior c
 11. **Representation gate** — every diagram encodes a transformation, relationship, decision, or state transition (never a list of parts), every arrow is labelled, and every diagram is full size inside a horizontally scrollable box.
 12. **Entry-point gate** — every page defines or links every concept it uses; no page depends on a prior page.
 13. **Configuration-axis gate** — every behavioral claim states the configuration axis it holds on; no branch is presented as the whole system.
+14. **Annotated-blocks gate** — every code/prompt/pseudocode block whose parts need explaining uses the annotated format (`.ann`, highlight + hover comment); every conditional part is marked with its condition; find and fill every place where a comment is missing.
 
 **Exit condition:** all thirteen gates pass. Then run Phase 8 — do not present the document until Phase 8 also passes.
 
@@ -232,9 +235,10 @@ Keep the structure, sentence style, diagram grammar, and look-and-feel identical
 
 - `references/writing-rules.md` — the content contract, the continuity (given→new) rule, the term-switch bridge rule, and what counts as a verified claim (source symbols, never line numbers), with examples. Read in Phase 3; apply in Phase 5–7.
 - `references/term-ledger.md` — the Term Ledger template and how to build it (from the domain-design glossary). Read in Phase 2.
-- `references/gates.md` — the thirteen gates with exact grep commands and pass/fail criteria. Read in Phase 7.
+- `references/gates.md` — the fourteen gates with exact grep commands and pass/fail criteria. Read in Phase 7.
 - `references/diagram-grammar.md` — the inline-SVG diagram grammar (colors, shapes, control-flow and sequence and state types, clickable stages, real values). Read in Phase 4–5.
 - `references/educational-contract.md` — the mandatory prewriting Explanation Brief, first-principles page contract, evidence labels, diagram meaning contract, and final reader acceptance test. Read in Phase 1; apply in Phases 4–7.
+- `references/annotated-code.md` — the annotated code/prompt/pseudocode block (highlight kinds, numbered markers, notes, conditional parts), with its `.ann` styles in `assets/style.css`. Read in Phase 5.
 
 ## Assets (the shared shell — copy, do not reinvent)
 

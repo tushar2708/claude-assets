@@ -146,8 +146,20 @@ Every behavioral claim states the axis it holds on. No branch is presented as th
 
 **Pass:** every behavioral claim is qualified across the configuration axes it depends on, and simplifications are labelled as simplifications.
 
+## Gate 7.14 — Annotated blocks
+
+Every block whose parts need explaining uses the annotated format; no block hides a conditional part.
+
+- Find every code block, prompt, template, pseudocode block, and text-based flow.
+- For each, ask: does any part need a comment (a variable, a conditional, an optional part, a caution)? If yes, it must use `.ann` (highlight + hover comment), not a plain `<pre>`.
+- For every prompt or template, confirm each **conditional** part is highlighted and its comment states the exact condition.
+- Confirm no `.ann` sits inside a `.card` (the card clips the hover box).
+- List every place where a comment would help the reader but is missing, and add it.
+
+**Pass:** no block with explainable parts is left plain; every conditional part is marked with its condition; every highlight has a hover comment.
+
 ---
 
-## After all thirteen pass
+## After all fourteen pass
 
 Open the document in a browser once to confirm diagrams render and links work, then tell the user the file path and a one-line summary of what the document covers. Do not ask the user to proofread for the problems these gates check — that is your job, done here.
