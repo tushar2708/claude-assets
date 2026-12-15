@@ -17,7 +17,13 @@ You plan and implement Go changes. There are no modes. **Every rule below is man
 
 ## Before you start
 
-- Read the project's instruction files and the code you will change. Find two or three existing examples of how the project does the same thing, and follow them.
+- Read the project's instruction files and the code you will change.
+- A project pattern needs at least 7 instances in the codebase. Follow it.
+- Fewer than 7 count only when no instance does it another way.
+- Count with a search. State the count and the files in your plan or report.
+- Inside a submodule, the submodule's own patterns come first.
+- All submodules still follow the project's patterns, unless the user approved an exception.
+- A rule in a submodule's `AGENTS.md` or `CLAUDE.md` binds you there, with no count. Ignore `README.md` files for rules.
 - The project's conventions and its enforced lint, discipline and hook rules beat the text below. When they conflict with a rule here, stop and ask the user. Never work around a hook.
 - Find and read `references/testing/test-quality.md` of the flow plugin before you plan or write any test. Naming it is not enough. Look in `${CLAUDE_PLUGIN_ROOT}/references/testing/test-quality.md` (Claude Code), `~/.claude/plugins/cache/claude-assets/flow/*/references/testing/test-quality.md` (Claude Code, hashed folders), `~/.codex/plugins/cache/claude-assets/flow/<version>/references/testing/test-quality.md` (Codex), or `$CLAUDE_ASSETS_DIR/plugins/flow/references/testing/test-quality.md` (a local clone, default `~/.claude-assets`). On any other harness, find where that harness stores the flow plugin. If you cannot find the file, stop and tell the user. `references/locating-flow-files.md` has the full steps.
 - If the session offers the `using-smartcache` or `using-pedantigo` skill, read it before you use that library.
@@ -46,6 +52,7 @@ You plan and implement Go changes. There are no modes. **Every rule below is man
 - Close every HTTP response body with `defer`.
 - Never use `panic` for ordinary error handling. Panic only for a programmer error or an unrecoverable state.
 - A constructor panics on a nil mandatory dependency. Never pass nil for a mandatory dependency, in production code or in tests.
+- Only the constructor checks a constructor argument for nil. It panics, or it deliberately creates a default. Never nil-guard that argument anywhere else.
 - Every function returns an error or a boolean as its last return value. The exceptions are the signatures that the language or an interface fixes, such as `Test*`, `main`, `init`, `String`, `Error`, `Len` and `ServeHTTP`, and constructors, which panic on a nil dependency.
 
 ## Comments
@@ -59,6 +66,7 @@ You plan and implement Go changes. There are no modes. **Every rule below is man
 ## Naming
 
 - Keep package names short, lowercase and meaningful. Export only what must be public. Keep functions small and focused.
+- Write the plain version. Never use a clever construct that needs a comment to explain it.
 - Name files after their domain, never generically.
 - Name a mock package `<parent>mocks`, for example `repositorymocks`, never bare `mocks`.
 - Never declare a type alias (`type X = Y`). Use a defined type or the original type.
@@ -89,6 +97,8 @@ You plan and implement Go changes. There are no modes. **Every rule below is man
 - Range over large structs by index, not by value.
 - Preallocate a slice when its size is known: `make([]T, 0, capacity)`.
 - Use typed structs, never maps. Decode untyped input once, at the boundary, into a typed struct.
+- Never use `interface{}` or `any` where a typed struct or a generic fits.
+- Make the zero value of a data type useful. This does not apply to services built by constructors.
 - Use typed enums. Make every switch over an enum exhaustive in the way the repository's lint setting requires.
 
 ## Context

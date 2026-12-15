@@ -180,6 +180,9 @@ Each command validates its output until docsmith reports no failures.
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `flow:docsmith-doc-author` | Writes one documentation file to its category template and validates it to green. Every flow command that writes a doc uses it. |
 | `flow:golang-engineer`     | Plans and implements Go changes under one set of rules for errors, comments, naming, tests and the project's lint. Flow assigns it to `.go` tasks. |
+| `flow:python-engineer`     | Plans and implements Python changes under the same rule set, in Python's own forms. Flow assigns it to `.py` tasks. |
+| `flow:typescript-engineer` | Plans and implements TypeScript backend changes under the same rule set, in TypeScript's own forms. Flow assigns it to backend `.ts` tasks. |
+| `flow:java-engineer`       | Plans and implements Java changes under the same rule set, in Java's own forms. Flow assigns it to `.java` tasks. |
 
 
 ## Hooks

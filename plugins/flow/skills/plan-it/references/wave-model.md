@@ -188,8 +188,9 @@ Owner reminders, doc tasks, and feedback.
 | Primary file type of the task | Agent |
 |---|---|
 | `.go` | flow:golang-engineer |
-| `.py` | python-code-implementer |
-| `.ts` backend (no JSX) | typescript-code-implementer |
+| `.py` | flow:python-engineer |
+| `.ts` backend (no JSX) | flow:typescript-engineer |
+| `.java` | flow:java-engineer |
 | `.tsx`, `.jsx`, React `.ts` | react-atomic-aesthetics:implementer |
 | docs governed by docsmith | flow:docsmith-doc-author |
 | any other type, or the agent is not available in the session | main-thread |

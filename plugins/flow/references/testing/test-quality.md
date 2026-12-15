@@ -8,7 +8,7 @@ These rules are common to every language. Every language agent, `/flow:plan-it` 
    - Go: a slice of case structs run with `t.Run`.
    - Python: `pytest.mark.parametrize`.
    - TypeScript and JavaScript: `it.each` or `test.each`.
-   - Java: `@ParameterizedTest` with `@MethodSource`.
+   - Java: `@ParameterizedTest` with `@MethodSource`, or the project's own table form, such as JUnit dynamic tests.
    - C#: `[Theory]` with `[MemberData]`.
    - Any other language: a list of cases run by one loop or the framework's own table feature.
 2. **A comment on every test.** Each test, and each case in a table, carries a comment that says exactly what it tests and what it expects. A test without that comment has no intent and is not finished.
