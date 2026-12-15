@@ -149,6 +149,7 @@ syncs status, and it never creates a duplicate.
 | `/flow:grilling`        | Stress-test a plan, decision, or idea in a quick interview, with no research phase. The model can also start it when you ask to be grilled. |
 | `/flow:research`        | Research a feature or idea on the web, in your codebase, or in documents and repositories you name, and save the findings with sources.     |
 | `/flow:execution-status` | Report where a running plan stands, like a stakeholder update: the goal, which waves are built, verified and closed, what is left, and any detours. It checks the tracker against the code and offers to fix the tracker when they disagree. The model uses it when you ask for the status. |
+| `/flow:improve-flow` | Find your claude-assets clone and explain flow's layout. Improve its agents, skills, hooks and references after you approve each change. Turn a failure into a lasting fix. It never commits or installs. |
 | `/flow:prototype`       | Build a throwaway prototype to answer a design question about logic, state, or UI.                                                          |
 | `/flow:diagnosing-bugs` | Run a diagnosis loop for a hard bug or a performance regression. The model can also start it, and `/flow:five-whys` uses it.               |
 | `/flow:five-whys`       | Root-cause a failure with an evidence-backed 5 Whys analysis. Each why is a new investigation, and the analysis reopens earlier whys when it finds a gap. The model can also start it. |
@@ -178,6 +179,7 @@ Each command validates its output until docsmith reports no failures.
 | Agent                      | Role                                                                                                                            |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `flow:docsmith-doc-author` | Writes one documentation file to its category template and validates it to green. Every flow command that writes a doc uses it. |
+| `flow:golang-engineer`     | Plans and implements Go changes under one set of rules for errors, comments, naming, tests and the project's lint. Flow assigns it to `.go` tasks. |
 
 
 ## Hooks
