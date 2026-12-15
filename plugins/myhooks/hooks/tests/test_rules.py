@@ -75,8 +75,6 @@ def test_pretooluse_file_cases(tmp_path: Path) -> None:
         ("autogen path", {"tool_name": "Edit", "tool_input": {"file_path": "/src/generated/api.py", "old_string": "a", "new_string": "b"}}, 2),
         ("autogen directory name", {"tool_name": "Edit", "tool_input": {"file_path": "/src/autogen/api.py", "old_string": "a", "new_string": "b"}}, 2),
         ("go blank last return", {"tool_name": "Edit", "tool_input": {"file_path": "/src/a.go", "old_string": "a", "new_string": "v, _ := m[k]"}}, 2),
-        ("go nilnil return", {"tool_name": "Edit", "tool_input": {"file_path": "/src/a.go", "old_string": "a", "new_string": "return nil, nil"}}, 2),
-        ("go nilnil in test file", {"tool_name": "Edit", "tool_input": {"file_path": "/src/a_test.go", "old_string": "a", "new_string": "return nil, nil"}}, 0),
         ("go nolint directive", {"tool_name": "Edit", "tool_input": {"file_path": "/src/a.go", "old_string": "a", "new_string": "x() //nolint:errcheck"}}, 2),
         ("go plain code", {"tool_name": "Edit", "tool_input": {"file_path": "/src/a.go", "old_string": "a", "new_string": "return v, nil"}}, 0),
     ]

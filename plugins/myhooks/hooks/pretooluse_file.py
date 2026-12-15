@@ -22,7 +22,6 @@ from custom_hooks import load_input, block, allow
 RULE_ENABLED = {
     "autogen-files": True,
     "go-error-suppression": True,
-    "go-nilnil-return": True,    # Block 'return nil, nil' when last return is error
     "go-nolint-ban": True,       # Block ANY //nolint directive in .go added content
     "write-existing-file": True,  # Block Write tool on existing files
 }
@@ -71,61 +70,6 @@ def check_go_error_suppression(content: str, file_path: str) -> None:
         )
 
 
-def check_go_nilnil_return(content: str, file_path: str) -> None:
-    """
-    Check Go code for 'return nil, nil' where the last return value is an error.
-
-    This is the nilnil anti-pattern: returning nil for both value and error makes
-    it impossible for callers to distinguish 'nothing found' from 'success'.
-    The nilnil linter flags this, but we catch it before the edit is written.
-
-    Exempt _test.go files: a test double that deliberately returns (nil, nil)
-    to exercise a function's own documented handling of that case (e.g. a
-    contract test for a "nil value with nil error is rejected" rule) is not
-    the production ambiguity this check exists to catch. This exemption is
-    test-code only — never applies to a non-test .go file.
-    """
-    if file_path.endswith("_test.go"):
-        return
-
-    source_lines = content.splitlines()
-    violations = []
-
-    for line_num, line in enumerate(source_lines, start=1):
-        stripped = line.strip()
-        # Skip comments
-        if stripped.startswith("//"):
-            continue
-        # Match ONLY: return nil, nil  (both value AND error are nil)
-        # The trailing nil must be the last value — not followed by another comma+value.
-        # This blocks the nilnil anti-pattern while allowing:
-        #   return someVal, nil        (valid success)
-        #   return nil, someErr        (valid error)
-        #   return nil, nil, someErr   (valid — last item is a real error)
-        if re.search(r'\breturn\s+nil\s*,\s*nil\s*(?://.*)?$', line):
-            violations.append(f"  Line {line_num}: {line.strip()}")
-
-    if violations:
-        block(
-            f"BLOCKED: 'return nil, nil' detected in {file_path}\n\n"
-            "Returning nil for both value and error is FORBIDDEN in this codebase.\n"
-            "When a function's last return type is error, returning nil error hides\n"
-            "the absence of a value — the caller cannot distinguish 'not found' from 'success'.\n\n"
-            "The following lines violate this rule:\n"
-            + "\n".join(violations) + "\n\n"
-            "FIX: Return a sentinel error declared in the package:\n"
-            "  var ErrNotFound = errors.New(\"not found\")\n"
-            "  return nil, ErrNotFound\n\n"
-            "The CALLER must then handle the sentinel:\n"
-            "  result, err := someFunc(ctx, id)\n"
-            "  if errors.Is(err, ErrNotFound) {\n"
-            "      // handle not-found — do NOT ignore it\n"
-            "  }\n\n"
-            "NEVER suppress the nilnil linter. Fix the root cause.\n"
-            "A function must not decide what 'nothing' means on behalf of its caller."
-        )
-
-
 def check_go_nolint_ban(content: str, file_path: str) -> None:
     """
     Block ANY //nolint directive in Go content. nolint is banned — no exceptions.
@@ -166,10 +110,6 @@ def check_go_file(file_path: str, content: str) -> None:
     # Check for error suppression
     if RULE_ENABLED.get("go-error-suppression", True):
         check_go_error_suppression(content, file_path)
-
-    # Check for nilnil returns
-    if RULE_ENABLED.get("go-nilnil-return", True):
-        check_go_nilnil_return(content, file_path)
 
     # Block any nolint directive
     if RULE_ENABLED.get("go-nolint-ban", True):

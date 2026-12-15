@@ -1,0 +1,3 @@
+interface:
+  display_name: "Improve Flow"
+  short_description: "Improve flow's agents, skills and hooks at source"
