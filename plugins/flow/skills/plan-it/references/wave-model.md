@@ -187,7 +187,7 @@ Owner reminders, doc tasks, and feedback.
 
 | Primary file type of the task | Agent |
 |---|---|
-| `.go` | golang-code-implementer |
+| `.go` | flow:golang-engineer |
 | `.py` | python-code-implementer |
 | `.ts` backend (no JSX) | typescript-code-implementer |
 | `.tsx`, `.jsx`, React `.ts` | react-atomic-aesthetics:implementer |

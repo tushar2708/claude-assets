@@ -22,8 +22,9 @@ Do this once per run, before the first item. Read the spec named in the plan's S
 
 ## Procedure
 
-1. For each wave in order, then each stage in order, run only its ready items.
+1. For each wave in order, then each stage in order, run its ready items in parallel, one agent each.
 2. Use the exact title, task text, agent, contracts, plan headings, self-check, and done-when fields from the task source.
+2a. Before the first item that writes or changes a test, find and read the flow plugin file `references/testing/test-quality.md`. Naming it is not enough. Look in `${CLAUDE_PLUGIN_ROOT}/references/testing/test-quality.md` (Claude Code), `~/.claude/plugins/cache/claude-assets/flow/*/references/testing/test-quality.md` (Claude Code, hashed folders), `~/.codex/plugins/cache/claude-assets/flow/<version>/references/testing/test-quality.md` (Codex), or `$CLAUDE_ASSETS_DIR/plugins/flow/references/testing/test-quality.md` (a local clone, default `~/.claude-assets`). On any other harness, find where that harness stores the flow plugin. If you cannot find the file, stop and tell the user. The plugin's `references/locating-flow-files.md` has the full steps. Implement every test per that file, and check each test against it in the self-check.
 3. Run each item's self-check. Read every changed file and verify it against the item before marking it complete.
 4. On each status transition, update the local tracker and every configured cloud tracker using its file under `assets/tracking/cloud/`. If a cloud update fails, mark the local item `⛔`, record the failed tracker and error in its Markdown section, and stop before executing a dependent item.
 5. Complete a wave's verify item, then its close item, before starting the next wave.
@@ -73,3 +74,4 @@ Keep a plain text file `run-log.txt` in the plan's folder, which is the folder t
 | E19 | Write the run log as the "Run log" section says, and never ask the developer about it. |
 | E20 | Keep each run log line to one sentence, and no more than two lines per wave unless the information matters. |
 | E21 | Answer a status question through `execution-status`, never from memory. |
+| E22 | Implement every test per the flow plugin's `references/testing/test-quality.md`, after finding and reading it. |
