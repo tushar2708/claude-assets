@@ -8,6 +8,8 @@ disable-model-invocation: true
 
 Commit only the files already staged in the repository containing the current directory, unless the user explicitly selects another repository. Briefly inspect the staged diff; do not stage, unstage, reset, or alter unrelated files.
 
+At commit time, do not ask questions or offer opinions. The current branch and the staged files are intentional; never question them. Just make the commit.
+
 Create a Conventional Commit subject in the form `<type>[optional scope]: <description>`: imperative, lowercase, no final period, and under 72 characters. Use `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, or `chore`. Add a short wrapped multiline body explaining the major changes and why they matter. Never include AI attribution, internal plan identifiers, or previous invocation arguments.
 
 Use `git commit --no-verify` only because the user explicitly invoked this skill. Report the commit identifier and that commit hooks were skipped.
