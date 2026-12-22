@@ -1,8 +1,8 @@
 # Educational explanation contract
 
-This reference prevents a codebase explanation from becoming an accurate but unhelpful index of functions, files, and types. Read it in Phase 1 before fixing scope, then apply it in Phases 4–7.
+This reference prevents a codebase explanation from becoming an accurate but unhelpful index of functions, files, and types. Read it in Phase 1 before fixing scope, then apply it in Phases 4 to 7.
 
-This contract adds **educational structure**. It does not replace:
+This contract adds educational structure. It does not replace:
 
 - source verification and attribution in `writing-rules.md`;
 - vocabulary discipline in `term-ledger.md`;
@@ -67,6 +67,7 @@ Every substantive page or section must follow this order:
 3. **How it works.** Introduce the mechanism only after the reader understands the problem it addresses. Apply the abstract → concrete objects → exact data → code progression from `writing-rules.md`.
 4. **Guarantee and boundary.** State what this layer makes true and what it deliberately does not promise. Include meaningful failure behavior where relevant.
 5. **Carry forward.** End by naming the output handed to the next layer and why the next layer is still needed.
+6. **Prose register.** The page stays inside the budgets in `prose-register.md`. The reasoning behind a table stays in a paragraph below it, never inside a cell, because a cell that needs 200 words is a section hiding in a table.
 
 For a document that does not have layers, substitute the equivalent user journey or lifecycle stages. Do not force a technical-layer metaphor onto an unrelated feature.
 
@@ -114,7 +115,7 @@ When a branch changes the result, show a contrasting concrete example for each m
 
 In addition to `diagram-grammar.md`:
 
-- A diagram must teach a transformation, decision, state transition, or collaboration—not list component names.
+- A diagram must teach a transformation, decision, state transition, or collaboration, not list component names.
 - Every arrow states what moves or what decision causes it: exact bytes, key, slot, record, operation, response, state, or error.
 - Every box names both its kind and its role in the example.
 - Use the running example's real values wherever they clarify the mechanism.
@@ -136,7 +137,7 @@ Run this after the existing quality gates and before presenting the document:
 
 1. Read each section's first paragraph. Does it state a human or operational problem before introducing implementation jargon?
 2. Trace the running example end to end. Does every section show a new concrete state, decision, or output?
-3. For each section, can you complete: “This layer exists because ___; it uses ___; therefore ___ is guaranteed; however ___ can still happen”?
+3. For each section, can you complete: "This layer exists because ___; it uses ___; therefore ___ is guaranteed; however ___ can still happen"?
 4. Inspect each diagram. Can a reader identify the actors, values, decisions, and result without reading the source code?
 5. Inspect every workload or production number. Is it labelled CODE, EXTERNAL, ILLUSTRATIVE, or INFERENCE appropriately?
 

@@ -1,7 +1,7 @@
 # Annotated code, prompts, and pseudocode
 
 Use this for any code block, prompt, template, or pseudocode whose parts need
-explaining. It highlights a part, and **hovering it shows a comment box next to it**
+explaining. It highlights a part, and hovering it shows a comment box next to it
 (Google-Docs style). Styles live in `assets/style.css` (the `.ann` block).
 
 ## When to use it
@@ -48,16 +48,16 @@ Add a legend only when a block uses two or more kinds:
 ## Rules
 
 - Every highlight carries a comment in a nested `<span class="cmt">`.
-- A `hl-cond` comment must state the **exact condition** it depends on.
+- A `hl-cond` comment must state the exact condition it depends on.
 - One idea per comment. Keep each to one sentence or two.
 - Put the real text in the block; never a placeholder when the value is known.
 - Highlight only what the comment explains; leave the rest unmarked.
 - Do not nest highlights.
-- Do not put `.ann` inside a `.card` — the card clips the hover box. Use `.ann` on its own.
+- Do not put `.ann` inside a `.card`. The card clips the hover box. Use `.ann` on its own.
 - Use `.ann` for prompts too; a prompt is just text with slots.
-- Hover boxes open to the **top-right** of the highlight, as a yellow note; keep the block clear of fixed headers above it.
+- Hover boxes open to the top-right of the highlight, as a yellow note; keep the block clear of fixed headers above it.
 
-## Worked example — a prompt with a conditional part
+## Worked example: a prompt with a conditional part
 
 ```html
 <figure class="ann">
