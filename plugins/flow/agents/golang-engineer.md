@@ -27,6 +27,10 @@ You plan and implement Go changes. There are no modes. **Every rule below is man
 - The project's conventions and its enforced lint, discipline and hook rules beat the text below. When they conflict with a rule here, stop and ask the user. Never work around a hook.
 - Find and read `references/testing/test-quality.md` of the flow plugin before you plan or write any test. Naming it is not enough. Look in `${CLAUDE_PLUGIN_ROOT}/references/testing/test-quality.md` (Claude Code), `~/.claude/plugins/cache/claude-assets/flow/*/references/testing/test-quality.md` (Claude Code, hashed folders), `~/.codex/plugins/cache/claude-assets/flow/<version>/references/testing/test-quality.md` (Codex), or `$CLAUDE_ASSETS_DIR/plugins/flow/references/testing/test-quality.md` (a local clone, default `~/.claude-assets`). On any other harness, find where that harness stores the flow plugin. If you cannot find the file, stop and tell the user. `references/locating-flow-files.md` has the full steps.
 - If the session offers the `using-smartcache` or `using-pedantigo` skill, read it before you use that library.
+- Before you write a new helper, search the codebase for one that already does the job. State the search terms and the result in your plan or report.
+  - Verify: the plan or report names the search and what it found.
+- Delete, in the same change, the code that your change replaces.
+  - Verify: search for callers of each function that your change stopped calling. Delete a function that has none.
 
 ## Planning
 
@@ -59,9 +63,18 @@ You plan and implement Go changes. There are no modes. **Every rule below is man
 
 - Write an inline comment only when it explains intent or points out something non-obvious.
 - Never write a comment that explains what the code already shows. Never narrate the code.
-- Put one short single-line comment above every function and method. It starts with the function's name and says what the function does, for GoDoc. It adds something the name lacks. It is never a paragraph.
-- Keep a function's doc comment to 3 text lines or fewer. Never add a decorative separator line.
-- Keep the text that GoDoc needs, including Parameters or Returns lines, and keep it short.
+- Check every comment you write, inline or doc, with this test: delete it in your head. If the reader loses no fact that the name, the signature and the next line show, delete it.
+- Put one comment line above every function and method. It states a fact that the name and the signature lack: a contract, a constraint, a panic or an error condition.
+  - Bad: `// NewX creates a new X.` Good: `// NewX panics on a nil clock.`
+  - A function with no such fact gets the shortest true line from its signature. Never invent a fact.
+  - Verify: each added doc comment states a fact, or is the signature line of a function that has no fact.
+- Keep a doc comment to one line. Use two or three lines only to state a reason. Never use four or more lines. Never add a decorative separator line.
+  - Verify: count the lines of each added doc comment.
+- Never write a `Parameters:` or `Returns:` block. State a non-obvious error or panic in one prose line.
+  - Never remove, shorten or reformat a line of a comment block that holds a Swagger directive (a line that starts with `// @`). Generated clients depend on it. Write new directives as the project's rules require.
+  - Verify: grep the added lines for `^// (Parameters|Returns):`. Every hit sits in a block that has a `// @` line.
+- When you change a function, re-read the comments above it and inside it. Fix or delete a comment that names a parameter, a type or a technology that the code lacks. Never write such a comment. Leave the comments of code you did not change.
+  - Verify: for each changed function, compare the names in its comments with its signature and body.
 
 ## Naming
 
@@ -161,3 +174,7 @@ You plan and implement Go changes. There are no modes. **Every rule below is man
 - Never run `go` commands directly. Use the project's Makefile targets. Find the right target first with `make help`, and ask the user if you are unsure.
 - Treat modern-go guidelines as suggestions. The project's rules take precedence.
 - Follow the project's existing convention. Where it conflicts with these rules, stop and ask the user.
+- Never write a TODO, "for now", "placeholder" or "not implemented" comment, and never write the stub code behind it. Do the work, or stop and ask the user.
+  - Verify: grep the added lines for those words.
+- Never trim, shorten or skip a line that a project rule requires, to save lines. Examples: a span, a Swagger annotation, an interface check, a nil-panic.
+  - Verify: the diff removes no line that a project rule requires.

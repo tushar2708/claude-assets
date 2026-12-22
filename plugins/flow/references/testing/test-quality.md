@@ -19,3 +19,5 @@ These rules are common to every language. Every language agent, `/flow:plan-it` 
 7. **Failure messages.** Every assertion carries a message that says what was expected and why.
 8. **Planning.** A plan lists, for each function under test, the table rows: name, setup, input and expected result. It lists the corner cases from rule 4 that apply.
 9. **Implementing.** Write the table first. Each new test fails for the right reason before the code that makes it pass.
+10. **One branch per case.** Each case covers a branch or scenario that no other case covers. Cover every corner case from rule 4. Never remove a case to save lines.
+    - Verify: list the cases of each table. Each names a distinct branch or scenario.
