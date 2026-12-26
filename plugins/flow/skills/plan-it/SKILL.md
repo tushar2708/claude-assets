@@ -45,7 +45,7 @@ Read `references/wave-model.md` first. It defines every term and schema.
 | P2 | Invoke every named skill and every skill they require, recursively. Skip none. | Every invoked skill has rows in the compliance ledger. |
 | P3 | Every task has every field from the reference. | No task field is missing or empty. |
 | P4 | A file belongs to at most one task in a stage. | No file appears in two tasks of one stage. |
-| P5 | Set the agent from the agent table only. | Every `Agent` value is a row of the agent table. |
+| P5 | Set the agent from the agent table only. | Every `Agent` value is the host identifier for a role in the table or the listed fallback. |
 | P6 | Use only stages S1, S2, S3, and sub-stages. | No other stage value. |
 | P7 | Every wave has one verify task. | One `W<n>.verify` per wave. |
 | P8 | Plan owner reminders, doc tasks, and feedback as post-wave tasks. | Each follows the reference. |

@@ -152,17 +152,17 @@ governed by the supersede chain and the plan TTL, not a staleness date).
 
 This applies to every flow command/skill that writes docs:
 
-> **MANDATORY: writer agent.** Every documentation file is written by the `flow:docsmith-doc-author`
-> subagent (Task tool, `subagent_type: flow:docsmith-doc-author`). NEVER use `general-purpose`, an
-> unnamed agent type, or any other agent to write documentation files, and never write the doc yourself
-> in the main thread. If the agent is unavailable, STOP and ask the user (AskUserQuestion); do not fall
-> back. After the agent hands back, the orchestrator re-runs `validate` unscoped and quotes its output;
+> **MANDATORY: writer agent.** Dispatch governed documentation to the Flow documentation author
+> using `references/agent-routing.md` at the Flow plugin root. Use the exact role and never substitute
+> another agent. If the role is unavailable, follow the calling skill's explicit main-thread fallback
+> where provided. Otherwise stop and ask through the host's question mechanism.
+> After the agent hands back, the orchestrator re-runs `validate` unscoped and quotes its output;
 > never accept an agent's "green" claim you have not reproduced.
 
 Exceptions:
 
 - `/flow:fix-findings` is a user-invoked mechanical autofix command and may apply its mechanical edits
-  directly; if it delegates any edit, only to `flow:docsmith-doc-author`.
+  directly. If it delegates any edit, use only the Flow documentation author.
 - `/flow:init` writes the Flow block in `AGENTS.md` (or `CLAUDE.md`) itself because they are agent-instruction
   files, not governed docs.
 

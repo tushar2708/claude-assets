@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 - **Claude Code:** use `AskUserQuestion` to confirm the absolute ADR directory (default docs/adr), then dispatch writing only to `flow:docsmith-doc-author`.
 - After the agent's hand-back, run `/humanizer` on each listed file, then re-run docsmith validate.
-- **Codex:** use `request_user_input` to confirm the directory; use a documentation-author agent when available, otherwise author the ADR directly.
+- **Codex:** use `request_user_input` in Plan mode when available or ask in chat to confirm the directory; use the exact `docsmith-doc-author` role when available, otherwise author the ADR directly.
 - **Other hosts:** obtain the same confirmation in plain text; author directly when no specialist exists.
 
 ## Workflow

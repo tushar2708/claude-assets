@@ -83,7 +83,7 @@ Rules:
 
 ## Phase 4 — Write the layout
 
-1. **Write the file.** By default, use the `flow:docsmith-doc-author` agent, once, with category `brainstorm`. If that agent is not available in the host, or the user prefers another way, write the file yourself from the `brainstorm` template. Either way, the file is `docs/specs/brainstorm-NN-<slug>/brainstorm-NN-<slug>.md`, with `type: brainstorm` and `status: draft`, and it must validate to green. Give the writer these, one section each:
+1. **Write the file.** By default, use the Flow documentation author from `references/agent-routing.md` at the plugin root, once, with category `brainstorm`. If that agent is not available in the host, or the user prefers another way, write the file yourself from the `brainstorm` template. Either way, the file is `docs/specs/brainstorm-NN-<slug>/brainstorm-NN-<slug>.md`, with `type: brainstorm` and `status: draft`, and it must validate to green. Give the writer these, one section each:
    - **Goal and scope:** topics 1 and 2 from Phase 2.
    - **High-level design:** topic 4 and any decision the interview made. Each point ends with its source: a research finding ID, or "interview".
    - **Sprints:** the confirmed table. Every `Status` is `proposed` and every `Spec` is `none`.
@@ -91,7 +91,7 @@ Rules:
    - **Open questions:** every parked question, with an ID, its sprint, why it matters, status `Open`, and an empty Decision. Add the unknowns from topic 5 and the constraints that raise a question.
    - **Revisions:** the header row only.
    - **References:** the research file.
-2. **Verify.** After the file is written, run `/humanizer` on it (file mode, prose only). From the repo root, run `uv run .docsmith/engine/docsmith.py validate` unscoped, with no `--paths`. It must print `FAILURES: 0`. Relay every WARN line to the user. If there are failures and you used `flow:docsmith-doc-author`, send it the exact findings again. Do not fix them yourself. If you wrote the file yourself, fix the findings and validate again.
+2. **Verify.** After the file is written, run `/humanizer` on it (file mode, prose only). From the repo root, run `uv run .docsmith/engine/docsmith.py validate` unscoped, with no `--paths`. It must print `FAILURES: 0`. Relay every WARN line to the user. If there are failures and you used the Flow documentation author, send it the exact findings again. Do not fix them yourself. If you wrote the file yourself, fix the findings and validate again.
 3. **Check the layout** against the table below. Fix every failure.
 
 | # | Check | Failure looks like |

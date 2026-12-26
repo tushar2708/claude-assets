@@ -1,6 +1,6 @@
 # flow
 
-flow is a spec-driven dev-workflow plugin for Claude Code. It takes a feature from a rough idea to reviewed code:
+flow is a spec-driven dev-workflow plugin for Claude Code and Codex. It takes a feature from a rough idea to reviewed code:
 interview, spec, plan, tasks, execution, and review. It also ships docsmith documentation governance and
 roadmap/issue-tracker sync.
 
@@ -183,6 +183,38 @@ Each command validates its output until docsmith reports no failures.
 | `flow:python-engineer`     | Plans and implements Python changes under the same rule set, in Python's own forms. Flow assigns it to `.py` tasks. |
 | `flow:typescript-engineer` | Plans and implements TypeScript backend changes under the same rule set, in TypeScript's own forms. Flow assigns it to backend `.ts` tasks. |
 | `flow:java-engineer`       | Plans and implements Java changes under the same rule set, in Java's own forms. Flow assigns it to `.java` tasks. |
+
+Claude Code exposes the names above. Codex exposes the same roles without the `flow:` prefix.
+The Codex TOMLs ship in [`agents/codex/`](agents/codex/). To register them in a target project, run
+the following from that project's root with `FLOW_PLUGIN` set to the absolute path to the Flow plugin directory.
+
+```sh
+mkdir -p .codex/agents
+cp -n "$FLOW_PLUGIN"/agents/codex/*.toml .codex/agents/
+```
+
+Use `~/.codex/agents` for user-wide registration. Review existing files before replacing them on upgrade.
+`npx skills` installs skills. Register the agent TOMLs separately from the same source checkout.
+Start a fresh Codex session after registering. For a local discovery check, run `codex debug prompt-input`
+and look for the five roles in the generated agent dispatch tool description. The command includes
+the session's prompt inputs, so keep its output local. Registration follows the
+[Codex custom-agent documentation](https://learn.chatgpt.com/docs/agent-configuration/subagents).
+
+Run `make verify-flow-agents` from the marketplace checkout after editing either host's files.
+The verifier compares parsed `name` and `description` fields, maps `model` and `effort` to Codex
+`model` and `model_reasoning_effort`, and compares the Markdown body against `developer_instructions`
+after newline normalization. Color is Claude-specific. Claude's `tools` list identifies required capabilities.
+Codex inherits shell, file operations, skills, and permissions from the session, with no equivalent per-tool
+allowlist in these TOMLs. For questions, both copies prescribe `AskUserQuestion` in Claude and
+`request_user_input` in Codex Plan Mode when available, with ordinary chat as the Codex fallback.
+
+[`agents/portability.toml`](agents/portability.toml) maps Fable to Astra, Opus to Sol, Sonnet to Terra,
+and Haiku to Luna using concrete model IDs. Inherit is represented by omitting `model` in Codex.
+The four engineering roles use Terra with medium effort. Docsmith inherits the session model and effort.
+All five currently share their entire prompts. For rare exceptions, list the block ID under the agent's
+name in `[host_adapters]` and put paired `<!-- BEGIN FLOW HOST ADAPTER: block-id -->` and
+`<!-- END FLOW HOST ADAPTER: block-id -->` lines in both prompts at the same location. The verifier
+ignores only the approved block's contents.
 
 
 ## Hooks

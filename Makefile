@@ -31,7 +31,12 @@ precommit:  ## Run all pre-commit hooks across the repo
 clean:  ## Remove the built site output
 	@rm -rf .docsmith/site/site
 
-test: test-flow test-myhooks test-install  ## Run every test suite
+.PHONY: verify-flow-agents
+verify-flow-agents:  ## Verify the Claude and Codex Flow agent pairs
+	@uv run plugins/flow/scripts/verify_agents.py
+	@uv run --with 'PyYAML>=6,<7' python -B plugins/flow/scripts/test_verify_agents.py
+
+test: verify-flow-agents test-flow test-myhooks test-install  ## Run every test suite
 
 test-flow:  ## Run the docsmith pytest suite (flow plugin)
 	@bash plugins/flow/skills/docs/scripts/run_tests.sh

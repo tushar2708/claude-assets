@@ -107,7 +107,7 @@ One per wave. Title `[<tag>] W<n>.verify`. Blocked by all tasks of the wave's la
 Procedure:
 
 1. Read the verify choice from the tracker. If a choice exists, apply it. Do not ask.
-2. If no choice exists, ask the user with AskUserQuestion. Options: "Run for this wave", "Run for every wave", "Skip for every wave".
+2. If no choice exists, ask through the host question mechanism in the Flow agent routing reference. Offer "Run for this wave", "Run for every wave", and "Skip for every wave".
 3. On "Run for every wave": write "run — user choice at W<n>" into every remaining verify task.
 4. On "Skip for every wave": mark every remaining verify task completed with "skipped — user choice at W<n>". Stop here.
 5. Run `pre-commit run --files <every file the wave changed>`.
@@ -136,7 +136,7 @@ Blocked by `W<n>.verify`. Blocks nothing. It marks the Subtask done.
 Procedure (operations: `${CLAUDE_PLUGIN_ROOT}/skills/sync-issues/references/issue-tracker.md` part F):
 
 1. Read the wave's verify task.
-2. Verify was skipped: ask with AskUserQuestion. Options: "Mark done unverified", "Leave open".
+2. If verify was skipped, ask through the same host question mechanism. Offer "Mark done unverified" and "Leave open".
 3. On "Leave open": mark this task completed with "left open — user choice". Stop.
 4. Post the Comment field, updated with the wave's actual changes ("Add comment").
 5. List the Subtask's children ("List items"). Include children this spec did not create.
@@ -160,9 +160,9 @@ Procedure (operations: `${CLAUDE_PLUGIN_ROOT}/skills/sync-issues/references/issu
 
 1. Read every stage, verify and close task in the native tracker or, where native tasks are unavailable, in `docs/tasks/<plan filename>`.
 2. Any of them not completed: report them. Leave the spec and Story open. Stop.
-3. A verify was skipped or a Subtask left open: ask with AskUserQuestion.
+3. If a verify was skipped or a Subtask left open, ask through the same host question mechanism.
 4. Options: "Mark done", "Leave open". On "Leave open": mark this task completed. Stop.
-5. Spec set: mark it done with `flow:docsmith-doc-author`.
+5. Spec set: mark it done with the Flow documentation author from `references/agent-routing.md` at the plugin root.
 6. That sets frontmatter `status: implemented` and the plan-index row to `✅ Implemented`.
 7. Run `validate` unscoped. It must print `FAILURES: 0`. Relay every WARN line.
 8. No Story key: mark this task completed. Stop.
@@ -185,15 +185,17 @@ Owner reminders, doc tasks, and feedback.
 
 ## Agent Table
 
-| Primary file type of the task | Agent |
+Set the plan's `Agent` to the identifier for the active host using `references/agent-routing.md` at the Flow plugin root.
+
+| Primary file type of the task | Agent role |
 |---|---|
-| `.go` | flow:golang-engineer |
-| `.py` | flow:python-engineer |
-| `.ts` backend (no JSX) | flow:typescript-engineer |
-| `.java` | flow:java-engineer |
-| `.tsx`, `.jsx`, React `.ts` | react-atomic-aesthetics:implementer |
-| docs governed by docsmith | flow:docsmith-doc-author |
-| any other type, or the agent is not available in the session | main-thread |
+| `.go` | Flow Go engineer |
+| `.py` | Flow Python engineer |
+| `.ts` backend (no JSX) | Flow TypeScript engineer |
+| `.java` | Flow Java engineer |
+| `.tsx`, `.jsx`, React `.ts` | `react-atomic-aesthetics:implementer` if available |
+| docs governed by docsmith | Flow documentation author |
+| any other type, or the agent is not available in the session | `main-thread` |
 
 1. Never use general-purpose.
 

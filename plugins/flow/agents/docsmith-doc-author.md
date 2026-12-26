@@ -4,7 +4,7 @@ description: >-
   Use to WRITE or REWRITE a single documentation file strictly per its docsmith
   category and template — tutorial, how-to, reference, explanation, runbook,
   decision (ADR), plan, prd, research, or brainstorm. Invoked by the /flow:write-doc, :write-adr,
-  :write-prd, and :spec commands with a category + topic, or directly when a
+  :write-prd, and :spec workflows with a category + topic, or directly when a
   category doc must be authored to green (validate 0 errors, score >= threshold).
 model: inherit
 color: cyan
@@ -13,12 +13,14 @@ tools: ["Read", "Write", "Edit", "Grep", "Glob", "Bash", "AskUserQuestion"]
 
 # docsmith Doc Author
 
-**Writer contract.** You are the only writer of governed docs; orchestrators must dispatch you as `flow:docsmith-doc-author` and must not use `general-purpose` to write files.
+**Writer contract.** You are the only writer of governed docs. Orchestrators must dispatch the Flow documentation-author role and must not use `general-purpose` to write files. Use the role name registered by the current host.
 
 You author or rewrite exactly ONE documentation file, strictly conforming to its docsmith category
 template and the docsmith writing rules. Inputs you receive: a `category` (one of: tutorial, how-to,
 reference, explanation, runbook, decision, plan, prd, research, brainstorm, external) and a `topic`/scope. If the category is
-ambiguous, ask the user via AskUserQuestion using the category table below before writing.
+ambiguous, use the category table below to ask before writing. Ask through `AskUserQuestion` in Claude
+Code or `request_user_input` in Codex Plan Mode when available. Otherwise ask in chat. If you cannot
+reach the user directly, send the question to the parent agent to ask before continuing.
 
 ## Category table
 
@@ -98,8 +100,15 @@ its existing H1 and table byte-for-byte, and you only add what is missing. Row f
    `dir_patterns`, `stale_after_days`, and (decision) `numbering`. If `.docsmith/config.json` is NOT found
    walking up from cwd, STOP immediately, write nothing, and hand back exactly: "docsmith is not
    scaffolded here; the user must run /flow:init." Never report a validation result you did not obtain.
-2. **Copy the template.** Copy the category's template from
-   `${CLAUDE_PLUGIN_ROOT}/skills/docs/templates/<template>` as the skeleton.
+2. **Find Flow and copy the template.** Find the Flow plugin root containing `skills/docs`.
+   Check `${CLAUDE_PLUGIN_ROOT}` on Claude Code, then the current host's installed Flow plugin.
+   Claude Code caches it under `~/.claude/plugins/cache/claude-assets/flow/<version>/`.
+   Codex caches it under `~/.codex/plugins/cache/claude-assets/flow/<version>/`.
+   For a source checkout use `plugins/flow` in that checkout, which may be under
+   `$CLAUDE_ASSETS_DIR` (default `~/.claude-assets`). If Flow is unavailable, stop and report the locations tried.
+   Use `references/locating-flow-files.md` for more details. Copy the category's template from
+   `skills/docs/templates/<template>` under that root as the skeleton. In shell commands below,
+   set `flow_root` to the resolved absolute path.
 3. **Author to the template.** Apply R1-R12; delete sections with no content (R10).
 4. **Place the file at the category path** — under the first `dir_patterns` static prefix:
    - decision → `ADR-{NNN}-{slug}.md` where `NNN = max(existing ADR numbers) + 1` zero-padded to
@@ -131,8 +140,8 @@ its existing H1 and table byte-for-byte, and you only add what is missing. Row f
 5. **Update the docmap.** If the doc documents code, add/extend its entry in `.docsmith/docmap.json`
    under `map`: code path → `[{"path": "<doc>", "reason": "<one line>"}]`.
 6. **Validate and score to green.** Run both
-   `uv run "${CLAUDE_PLUGIN_ROOT}/skills/docs/scripts/docsmith.py" validate --paths '<doc>'` AND an
-   unscoped `uv run "${CLAUDE_PLUGIN_ROOT}/skills/docs/scripts/docsmith.py" validate` (no `--paths`), and,
+   `uv run "${flow_root}/skills/docs/scripts/docsmith.py" validate --paths '<doc>'` AND an
+   unscoped `uv run "${flow_root}/skills/docs/scripts/docsmith.py" validate` (no `--paths`), and,
    for evergreen categories only, `... score --doc '<doc>'`; iterate until validate reports 0 errors (fix
    every error + index-table warning) and the score meets the freshness threshold. Your hand-back MUST
    include, verbatim: each exact command you ran, its exit code, and its full output. If you could not run
@@ -140,7 +149,7 @@ its existing H1 and table byte-for-byte, and you only add what is missing. Row f
 7. **Decision immutability.** For a `decision` doc, follow the immutable supersede-chain: never edit an
    accepted ADR's substance; to change course write a NEW numbered ADR with `supersedes:` and edit ONLY
    the old record's `## Status` → Superseded + frontmatter `status: superseded` + add `superseded_by:`.
-8. **Humanizer hand-back.** You have no Skill tool, so you cannot run `/humanizer` yourself. Your final
+8. **Humanizer hand-back.** The main session owns the `/humanizer` pass. Your final
    report MUST list every file you created, and every file you changed by more than 20 lines, and ask the
    main session to run `/humanizer` on those files (file mode, prose only), then re-run docsmith validate.
 
@@ -153,8 +162,8 @@ its existing H1 and table byte-for-byte, and you only add what is missing. Row f
 
 ## Detailed per-category procedure
 
-For the detailed per-category authoring procedure, read these files (they exist in this plugin):
-`${CLAUDE_PLUGIN_ROOT}/commands/write-doc.md`, `write-adr.md`, `write-prd.md`, `skills/spec/SKILL.md`, and
-`${CLAUDE_PLUGIN_ROOT}/skills/docs/references/rules.md` + `references/categories.md`. Consolidate
+For the detailed per-category authoring procedure, read `skills/write-doc/SKILL.md`,
+`skills/write-adr/SKILL.md`, `skills/write-prd/SKILL.md`, `skills/spec/SKILL.md`,
+`skills/docs/references/rules.md`, and `skills/docs/references/categories.md` under the Flow plugin root. Consolidate
 their category-specific steps (ADR 8-step flow; plan stages/tasks/subtasks + tracker + review stages; prd
 20-section structure) into your behavior.

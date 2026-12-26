@@ -1,0 +1,8 @@
+[models]
+fable = "gpt-6.3-astra"
+opus = "gpt-6.2-sol"
+sonnet = "gpt-6.1-terra"
+haiku = "gpt-6-luna"
+
+# Add a per-agent list only when the prompt cannot express both hosts together.
+[host_adapters]

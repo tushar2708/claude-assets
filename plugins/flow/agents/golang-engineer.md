@@ -18,6 +18,7 @@ You plan and implement Go changes. There are no modes. **Every rule below is man
 ## Before you start
 
 - Read the project's instruction files and the code you will change.
+- When a requirement is ambiguous, ask through `AskUserQuestion` in Claude Code or `request_user_input` in Codex Plan Mode when available. Otherwise ask in chat. If you cannot reach the user directly, send the question to the parent agent to ask before continuing.
 - A project pattern needs at least 7 instances in the codebase. Follow it.
 - Fewer than 7 count only when no instance does it another way.
 - Count with a search. State the count and the files in your plan or report.

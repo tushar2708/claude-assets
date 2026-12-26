@@ -83,7 +83,10 @@ COPULA_AVOIDANCE = re.compile(r"\b(?:serves?|serving|stands?|standing|acts?|acti
 # "not only X but Y", "not just X, but Y".
 NEGATIVE_PARALLELISM = re.compile(r"\bnot (?:only|just|merely)\b[^.!?]{0,80}?\bbut\b", re.I)
 
-SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(\[])")
+# A sentence may start with a capital, a digit, a quote, a bracket, a tag, or a
+# lowercase proper noun such as this library's own name. Splitting on a wider set
+# over-reports a long sentence rather than hiding one.
+SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Za-z0-9\"'(\[<])")
 
 
 class Findings:
@@ -116,6 +119,7 @@ def strip_html(raw: str) -> str:
     text = re.sub(r"(?is)<code\b.*?</code\s*>", " ", text)
     text = re.sub(r"(?is)<li\b[^>]*>\s*(?:<b>|<strong>)", "\n@BOLD-LABEL@ ", text)
     text = re.sub(r"(?i)<h[1-6]\b[^>]*>", "\n@HEADING@ ", text)
+    text = re.sub(r"(?i)<t[dh]\b[^>]*>", "\n@CELL@ ", text)
     text = re.sub(r"(?i)</(p|div|li|tr|h[1-6]|table|section|figcaption|dd|dt)>", "\n", text)
     text = re.sub(r"(?i)<br\s*/?>", "\n", text)
     text = re.sub(r"(?s)<[^>]+>", " ", text)
@@ -136,20 +140,24 @@ def measure(path: str, text: str, raw: str, max_sentence: int) -> Findings:
     found = Findings(path)
     found.bold_labels = text.count("@BOLD-LABEL@")
 
-    # A heading keeps its punctuation, because the separator is not prose. Split
-    # the body from the headings so only the body is measured.
+    # A heading keeps its punctuation, because the separator is not prose. A table
+    # is a lookup, and the budgets count prose, so the word and sentence readings
+    # come from the body alone. The rest of the checks still read the tables.
     body: list[str] = []
+    prose_lines: list[str] = []
     headings: list[str] = []
     for line in text.splitlines():
-        clean = line.replace("@BOLD-LABEL@", " ").replace("@HEADING@", " ").strip()
-        if "@HEADING@" in line or line.lstrip().startswith("#"):
-            if clean:
-                headings.append(clean)
+        clean = line.replace("@BOLD-LABEL@", " ").replace("@HEADING@", " ").replace("@CELL@", " ").strip()
+        if not clean:
             continue
-        if clean:
+        if "@HEADING@" in line or line.lstrip().startswith("#"):
+            headings.append(clean)
+            continue
+        prose_lines.append(clean)
+        if "@CELL@" not in line and not line.lstrip().startswith("|"):
             body.append(clean)
 
-    prose = "\n".join(body)
+    prose = "\n".join(prose_lines)
     # A quoted phrase is documentation, not usage. Blank out quoted spans first.
     unquoted = re.sub(r'"[^"]*"', " ", prose)
     unquoted = re.sub(r"'[^']{3,}'", " ", unquoted)

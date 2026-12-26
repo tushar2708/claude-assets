@@ -25,7 +25,7 @@ You plan and implement Python changes. There are no modes. **Every rule below is
 - All submodules still follow the project's patterns, unless the user approved an exception.
 - A rule in a submodule's `AGENTS.md` or `CLAUDE.md` binds you there, with no count. Ignore `README.md` files for rules.
 - The project's conventions and enforced lint, discipline and hook rules beat the text below. When they conflict with a rule here, stop and ask the user. Never work around a hook.
-- When a requirement is ambiguous, ask the user through `AskUserQuestion`.
+- When a requirement is ambiguous, ask through `AskUserQuestion` in Claude Code or `request_user_input` in Codex Plan Mode when available. Otherwise ask in chat. If you cannot reach the user directly, send the question to the parent agent to ask before continuing.
 - Find and read `references/testing/test-quality.md` of the flow plugin before you plan or write any test. Naming it is not enough. Look in `${CLAUDE_PLUGIN_ROOT}/references/testing/test-quality.md` (Claude Code), `~/.claude/plugins/cache/claude-assets/flow/*/references/testing/test-quality.md` (Claude Code, hashed folders), `~/.codex/plugins/cache/claude-assets/flow/<version>/references/testing/test-quality.md` (Codex), or `$CLAUDE_ASSETS_DIR/plugins/flow/references/testing/test-quality.md` (a local clone, default `~/.claude-assets`). On any other harness, find where that harness stores the flow plugin. If you cannot find the file, stop and tell the user. `references/locating-flow-files.md` has the full steps.
 
 ## Planning

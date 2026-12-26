@@ -100,7 +100,7 @@ These are this skill's defaults. A project may override them in one place.
 
 | Unit | Budget |
 |---|---|
-| Sentence | 40 words, with a mean of 22 or less |
+| Sentence | 40 words, with a mean of 22 or less. The gate fails one above 60 |
 | Paragraph | 6 sentences |
 | List item | 30 words |
 | Section | 400 words, excluding tables, code, and diagram labels |

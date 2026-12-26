@@ -23,6 +23,8 @@ Create the work items yourself. Do not delegate their creation to another agent.
 
 Each work item must contain every plan field verbatim, followed by its contract-file location, plan path, and the exact cited plan headings. Preserve every declared dependency.
 
+Copy the plan's `Agent` value verbatim even when the plan was written on another host. The execute skill resolves that role when it dispatches the item.
+
 ## Host operations
 
 - If running in Claude Code, use `TaskCreate`, then `TaskUpdate` with `addBlockedBy` to record dependency edges, and `TaskList` to report the resulting counts.

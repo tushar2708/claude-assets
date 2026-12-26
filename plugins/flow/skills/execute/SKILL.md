@@ -24,6 +24,7 @@ Do this once per run, before the first item. Read the spec named in the plan's S
 
 1. For each wave in order, then each stage in order, run its ready items in parallel, one agent each.
 2. Use the exact title, task text, agent, contracts, plan headings, self-check, and done-when fields from the task source.
+   Resolve a planned Flow agent through `references/agent-routing.md` at the Flow plugin root before dispatch. If that exact role is unavailable on the active host, run its item in the main thread under the same role instructions and record the detour. Keep the planned `Agent` field and use no substitute agent.
 2a. Before the first item that writes or changes a test, find and read the flow plugin file `references/testing/test-quality.md`. Naming it is not enough. Look in `${CLAUDE_PLUGIN_ROOT}/references/testing/test-quality.md` (Claude Code), `~/.claude/plugins/cache/claude-assets/flow/*/references/testing/test-quality.md` (Claude Code, hashed folders), `~/.codex/plugins/cache/claude-assets/flow/<version>/references/testing/test-quality.md` (Codex), or `$CLAUDE_ASSETS_DIR/plugins/flow/references/testing/test-quality.md` (a local clone, default `~/.claude-assets`). On any other harness, find where that harness stores the flow plugin. If you cannot find the file, stop and tell the user. The plugin's `references/locating-flow-files.md` has the full steps. Implement every test per that file, and check each test against it in the self-check.
 3. Run each item's self-check. Read every changed file and verify it against the item before marking it complete.
 4. On each status transition, update the local tracker and every configured cloud tracker using its file under `assets/tracking/cloud/`. If a cloud update fails, mark the local item `⛔`, record the failed tracker and error in its Markdown section, and stop before executing a dependent item.
@@ -61,7 +62,7 @@ Keep a plain text file `run-log.txt` in the plan's folder, which is the folder t
 | --- | --- |
 | E1 | Only one stage is in progress at a time. |
 | E2 | A file belongs to no more than one concurrent item in a stage. |
-| E3 | Use the planned agent; do not substitute one. |
+| E3 | Use the planned agent's host identifier or the documented main-thread fallback. |
 | E4 | Review every changed file before completion. |
 | E5 | Never commit or offer to commit. |
 | E6 | Only planned verify and close questions may stop execution. |
