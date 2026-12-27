@@ -50,7 +50,7 @@ For every task dependency, resolve the prerequisite's table serial number. If it
 | M4 | Every wave has exactly one verify item. |
 | M5 | Each item, contract file, and cited plan sections make it executable without prior context. |
 | M6 | Never commit or offer to commit. |
-| M7 | Validate before creation, then confirm M1 and M4 after creation. |
+| M7 | Validate before creation (V15 included), then confirm M1, M4 and V15 fan-out after creation. |
 | M8 | A wave with a Subtask key gets one close item blocked by its verify item. |
 | M9 | A close item requiring an owner-run test is blocked by that reminder. |
 | M10 | Create one final close item blocked by every verify and close item. |

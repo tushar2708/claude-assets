@@ -22,7 +22,7 @@ Plan
 │  ├─ Shared contracts (types, interfaces, conventions, test tables)
 │  ├─ Extra gate commands (optional)
 │  ├─ Stage S1 contracts | S2 tests | S3 implementation   (non-TDD: S1 only)
-│  │  └─ sub-stage S<m>a, S<m>b only when a task imports a new symbol from a task in the same stage
+│  │  └─ sub-stage S<m>a shared → S<m>b dependents; fan a stage out into disjoint-file tasks
 │  │     └─ Task T<k>
 │  ├─ Verify task
 │  └─ Close task   (only when SF-<id> has a tracker Subtask key)
@@ -60,21 +60,23 @@ Plan
 | TDD | S1 contracts (types, interfaces, stubs, mocks) → S2 tests (table-driven, must fail) → S3 implementation (tests must pass) |
 | Non-TDD | S1 only |
 
-1. A stage splits into sub-stages `S<m>a`, `S<m>b` only when a task imports a new symbol from another task in the same stage.
-2. Tasks in a stage run in parallel.
-3. Stages run in order.
+1. Split a stage into the most tasks with disjoint file sets. One task only for files that must change together, or that share 60% or more of their changes.
+2. Put shared files other tasks depend on in an earlier sub-stage `S<m>a`; dependents fan out in `S<m>b`.
+3. Tasks in a stage run in parallel.
+4. Stages run in order.
 
 ## Ownership Rule
 
 1. A file belongs to at most one task in a stage.
 2. The same file can appear in a later stage or wave.
+3. Disjoint files plus met dependencies are the only conditions for two tasks to run in parallel.
 
 ## Task Definition
 
 1. One logical change in one stage.
-2. Any number of files.
+2. Own the smallest set of files that must change together, or share 60% or more of the same changes so one agent keeps them consistent. Independent files go in separate tasks.
 3. Any number of edits per file.
-4. No file cap.
+4. No artificial file cap; group by dependency, not count.
 
 ## Task Fields
 
