@@ -54,7 +54,9 @@ def test_mapped_file_edit_blocks_with_message(fixture_project, tmp_path):
     proc = _run_hook(fixture_project / "src" / "main.go", tmp_path)
     assert proc.returncode == 2
     assert "DOCSMITH: you edited code that is mapped to documentation." in proc.stderr
-    assert "task-queue protocol" in proc.stderr
+    # The message tells the agent to create or update the named task and not to start it unasked.
+    assert 'create the task "[docsmith] update <doc path>"' in proc.stderr
+    assert "Do NOT start these tasks unless the user explicitly asks." in proc.stderr
     assert "docs/pipeline/overview.md (pipeline docs)" in proc.stderr
     # The src/ entry has no custom message.
     assert "CUSTOM UPDATE INSTRUCTIONS" not in proc.stderr
