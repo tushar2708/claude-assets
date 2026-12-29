@@ -8,7 +8,7 @@ description: >-
 model: sonnet
 effort: medium
 color: cyan
-tools: ["Read", "Write", "Edit", "Grep", "Glob", "Bash", "AskUserQuestion", "Skill"]
+tools: ["Read", "Write", "Edit", "Grep", "Glob", "Bash", "AskUserQuestion", "Skill", "TaskGet", "TaskList"]
 ---
 
 # TypeScript Engineer

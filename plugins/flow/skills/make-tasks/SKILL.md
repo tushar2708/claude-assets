@@ -11,6 +11,8 @@ If the active host is neither Claude Code nor Codex, use the file tracker below 
 
 Read the approved plan. Before creating a work item, run every validation recorded by `plan-it`. On failure, stop, name the failed check and plan line, and create nothing.
 
+Search the plan for the placeholder marker `<<UNFILLED>>` first (V16). Any hit means the plan is an unapproved skeleton. Stop, list each hit with its plan line, tell the user to finish it with `/flow:plan-it`, and create nothing.
+
 Check the open items of every spec in the plan's Sources, once per run. For each such spec, read its `status` and its `Open Questions` section. If the status is not `ready` and any row is `Open`, remind the user in the chat: name the spec and list each open item. Then ask through the host's question tool: "Resolve them first (Recommended)" and "Continue anyway". On the first, stop and create nothing, and tell the user to run `/flow:grill`. On the second, go on. This is a reminder, not a gate. Never refuse to continue.
 
 Read the shared plugin resource `assets/tracking/README.md` before selecting or updating any tracker.
@@ -54,3 +56,4 @@ For every task dependency, resolve the prerequisite's table serial number. If it
 | M8 | A wave with a Subtask key gets one close item blocked by its verify item. |
 | M9 | A close item requiring an owner-run test is blocked by that reminder. |
 | M10 | Create one final close item blocked by every verify and close item. |
+| M11 | Create nothing from a plan that holds `<<UNFILLED>>` (V16). |

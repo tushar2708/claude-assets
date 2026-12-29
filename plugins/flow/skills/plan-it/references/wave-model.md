@@ -185,6 +185,35 @@ Owner reminders, doc tasks, and feedback.
 2. Block nothing.
 3. Feedback is last.
 
+## Plan Skeleton
+
+`plan-it` writes the skeleton right after it sets the sub-features, before detailed planning. It then fills that same skeleton. It never rebuilds it.
+
+Placeholder marker: `<<UNFILLED>>`. It is the one token for any part not yet decided. A hint may follow it on the same line. A marker means the part is unapproved. `plan-validation.md` V16 fails on every remaining marker, and `make-tasks` refuses a plan that holds one.
+
+The skeleton holds, in this order:
+
+| Part | Skeleton content |
+|---|---|
+| Banner | First line: `<<UNFILLED>> SKELETON, NOT APPROVED`. Delete it last, after every other marker is replaced. |
+| Header | `Tag`, `Sources`: real values. |
+| Compliance ledger | The columns of "Compliance Ledger". One row `<<UNFILLED>>` per column until step 8. |
+| Change-site reading ledger | Columns: path, read?, facts relied on. One row `<<UNFILLED>>` per wave. |
+| Waves | One section per sub-feature, in spec order, with the real ID `W<n>` = `SF-<id>`. A split sub-feature has its `SF-<n>a`/`SF-<n>b` waves. |
+| Per wave | Shared contracts and extra gate commands: `<<UNFILLED>>`. Stages S1, S2, S3 for a TDD wave, S1 only for a non-TDD wave. One task slot `W<n>.S<m>.T1` per stage, with every field of "Task Fields". |
+| Task slot | `Title`, `Wave`, `Stage`: real. `Blocked by`: the proposed dependency per "Task Fields". `Files`, `Changes`, `Shared contracts`, `Test cases`, `Self-check`, `Agent`, `Done-when`: `<<UNFILLED>>`. |
+| Verify row | `W<n>.verify` with the fields of "Verify Task". `Blocked by`: all tasks of the wave's last stage. `Extra gate commands`: `<<UNFILLED>>`. |
+| Close row | `W<n>.close`, only for a sub-feature with a Tracker key (last wave only for a split one). `Subtask key`: real. `Comment`: `<<UNFILLED>>`. |
+| Final close | `final.close` with the fields of "Final Close Task". |
+| Post-wave tasks | Owner reminders, doc tasks, then feedback last. Each with its fields, `<<UNFILLED>>` where undecided. |
+
+Filling rules:
+
+1. Fill a slot in place. To split a stage into more tasks, copy the slot and renumber `T<k>`. Update `Blocked by` of the dependents.
+2. A wave, verify row or close row is never removed. A wave moves only when the spec order says so, and `plan-it` never reorders.
+3. Replace each marker with the decided text. Do not leave a hint behind.
+4. Re-read this section before step 4 and step 12 of `plan-it`.
+
 ## Agent Table
 
 Set the plan's `Agent` to the identifier for the active host using `references/agent-routing.md` at the Flow plugin root.

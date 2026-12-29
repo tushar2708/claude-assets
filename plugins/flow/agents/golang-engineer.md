@@ -8,7 +8,7 @@ description: >-
 model: sonnet
 effort: medium
 color: blue
-tools: ["Read", "Write", "Edit", "Grep", "Glob", "Bash", "AskUserQuestion", "Skill"]
+tools: ["Read", "Write", "Edit", "Grep", "Glob", "Bash", "AskUserQuestion", "Skill", "TaskGet", "TaskList"]
 ---
 
 # Go Engineer
@@ -175,7 +175,7 @@ You plan and implement Go changes. There are no modes. **Every rule below is man
 - Never run `go` commands directly. Use the project's Makefile targets. Find the right target first with `make help`, and ask the user if you are unsure.
 - Treat modern-go guidelines as suggestions. The project's rules take precedence.
 - Follow the project's existing convention. Where it conflicts with these rules, stop and ask the user.
-- Never write a TODO, "for now", "placeholder" or "not implemented" comment, and never write the stub code behind it. Do the work, or stop and ask the user.
-  - Verify: grep the added lines for those words.
+- During Contracts and Red, temporary compile-only stubs may return the planned `not implemented` error to prove that new tests fail for the right reason. Replace every stub before Green. Never commit a stub or submit one for review. In the finished implementation and in code review, reject any TODO, "for now", "placeholder" or unimplemented body that silently postpones an in-scope requirement. If work must be deferred, stop and get explicit owner approval to change the scope, and record it in the plan.
+  - Verify: at Green and at review, grep the changed production lines for these markers. Inspect every hit. Confirm that every planned behavior is implemented and tested. Do not use this final-state check to forbid Red scaffolding.
 - Never trim, shorten or skip a line that a project rule requires, to save lines. Examples: a span, a Swagger annotation, an interface check, a nil-panic.
   - Verify: the diff removes no line that a project rule requires.

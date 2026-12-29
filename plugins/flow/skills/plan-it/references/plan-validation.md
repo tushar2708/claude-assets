@@ -28,10 +28,14 @@ Exception: for `make-tasks`, a missing close task (V11) is no failure. Its rule 
 | V13 | Every task's `Changes` gives the algorithm and the exact symbols/signatures/returns it edits, leaving no implementer decision. | A `Changes` is shape-only, says "etc."/"as needed"/"decide later", or two implementers could diverge. |
 | V14 | Every symbol, return shape, or consumer a `Changes` touches is defined in the plan or recorded (verified against source) in the reading ledger. | A referenced symbol, return, or consumer is neither defined nor verified. |
 | V15 | Within each stage, independent files are split into separate parallel tasks; shared files others depend on are in an earlier sub-stage. | A stage has one task owning multiple independently-editable files that share under 60% of their changes and need not change together. |
+| V16 | The plan holds no placeholder marker `<<UNFILLED>>`, including the skeleton banner. | The token `<<UNFILLED>>` appears anywhere in the plan. |
+| V17 | Every sub-feature of the active spec (or of the session context) has its wave `W<n>` and its verify row `W<n>.verify` in the plan, in spec order. | A sub-feature has no wave or no verify row, or the order differs from the spec. |
+
+V17 runs at skeleton time (`plan-it` step 4) and again at step 12. V16 runs from step 12 on.
 
 ## Procedure
 
 1. List every task of the plan, verify and post-wave tasks included.
-2. Run V1 to V15 in order.
+2. Run V1 to V17 in order. At `plan-it` step 4, run V17 only.
 3. For each check, record PASS or FAIL with the plan line of each failure.
 4. Act on a failure as the caller row says.
